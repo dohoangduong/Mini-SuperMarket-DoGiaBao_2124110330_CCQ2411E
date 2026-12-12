@@ -30,9 +30,16 @@ namespace MiniSupermarket.WinForms
             return client;
         }
 
-        // Tự động tải danh sách nhóm hàng khi mở Form
+        // Phân quyền giao diện và tự động tải danh sách nhóm hàng khi mở Form
         private async void FormCategoryManagement_Load(object? sender, EventArgs e)
         {
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.BackColor = Color.FromArgb(148, 163, 184);
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
             Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
             await LoadDataAsync();
         }
@@ -158,6 +165,10 @@ namespace MiniSupermarket.WinForms
                         MessageBox.Show("Xóa thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         await LoadDataAsync();
                         ClearInputs();
+                    }
+                    else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                    {
+                        MessageBox.Show("Bạn không có quyền xóa nhóm hàng! Chỉ Admin mới được phép.", "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                     else
                     {

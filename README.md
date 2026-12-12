@@ -43,7 +43,7 @@ Mini-SuperMarket-DoGiaBao/
 | ID | Tài khoản | Mật khẩu | Họ và tên | Vai trò (`Role`) | Trạng thái | Quyền hạn |
 |---|---|---|---|---|---|---|
 | `1` | `admin` | `123456` | Quản trị viên hệ thống | `Admin` | Hoạt động | Toàn quyền: Nhóm hàng, Dashboard Admin, POS, Khách hàng, **Quản lý Người dùng** |
-| `2` | `cashier` | `123456` | Nhân viên Thu ngân 1 | `Cashier` | Hoạt động | Nhóm hàng, POS Thu ngân, Xem/Tìm/Thêm/Sửa Khách hàng (khóa Xóa KH & Quản lý Người dùng) |
+| `2` | `cashier` | `123456` | Nhân viên Thu ngân 1 | `Cashier` | Hoạt động | Xem/Tìm/Thêm/Sửa Nhóm hàng & Khách hàng, POS Thu ngân (khóa Xóa Nhóm hàng/Khách hàng & Quản lý Người dùng) |
 | `3` | `cashier2` | `123456` | Nhân viên Thu ngân 2 | `Cashier` | Hoạt động | Tương tự `cashier` |
 
 ## Danh sách API Endpoints
@@ -63,7 +63,7 @@ Base URL (HTTPS Development): `https://localhost:7123` (Swagger UI: `https://loc
 | `GET` | `/api/categories/search?keyword=...` | `Admin`, `Cashier` | Tìm kiếm nhóm hàng theo tên (`400` nếu từ khóa rỗng) |
 | `POST` | `/api/categories` | `Admin`, `Cashier` | Thêm mới nhóm hàng (`400` nếu tên rỗng, trả `201 Created`) |
 | `PUT` | `/api/categories/{id}` | `Admin`, `Cashier` | Cập nhật nhóm hàng theo ID (`204 NoContent` / `404 NotFound`) |
-| `DELETE` | `/api/categories/{id}` | `Admin`, `Cashier` | Xóa nhóm hàng theo ID (`204 NoContent` / `404 NotFound`) |
+| `DELETE` | `/api/categories/{id}` | **`Admin`** | Xóa nhóm hàng theo ID (`403 Forbidden` nếu là `Cashier`, `204 NoContent` nếu là `Admin`) |
 | `GET` | `/api/categories/admin-dashboard` | `Admin` | Kiểm tra quyền quản trị (`403 Forbidden` nếu là `Cashier`) |
 | `GET` | `/api/categories/staff-pos` | `Admin`, `Cashier` | Kiểm tra màn hình POS Thu ngân |
 
@@ -92,7 +92,7 @@ Base URL (HTTPS Development): `https://localhost:7123` (Swagger UI: `https://loc
 - **`SessionManager` & `ApiClientService`:** Lưu trữ `JwtToken` và `CurrentRole` dùng chung giữa các Form, tự động gắn header `Authorization: Bearer <token>` cho mọi yêu cầu HTTP.
 - **`FormLogin`:** Màn hình khởi chạy mặc định (`Program.cs`), xác thực qua `POST /api/auth/login` trước khi mở `FormMain` (hỗ trợ nút **Đăng xuất** để chuyển đổi tài khoản `admin` / `cashier`).
 - **`FormMain`:** Hiển thị vai trò đang đăng nhập và khóa nút **Quản lý Người dùng** (`"Quản lý Người dùng (Chỉ Admin)"`) nếu `CurrentRole != "Admin"`.
-- **`FormCategoryManagement`, `FormCustomerManagement` & `FormUserManagement`:** Dùng `GetAuthenticatedClient()` gắn Bearer Token cho toàn bộ thao tác CRUD/Tìm kiếm; `FormUserManagement` hỗ trợ tạo/cập nhật/khóa/xóa tài khoản (để trống ô Mật khẩu khi Sửa nếu không muốn đổi mật khẩu).
+- **`FormCategoryManagement`, `FormCustomerManagement` & `FormUserManagement`:** Dùng `GetAuthenticatedClient()` gắn Bearer Token cho toàn bộ thao tác CRUD/Tìm kiếm; khóa nút **Xóa** (`"Xóa (Chỉ Admin)"`) trên `FormCategoryManagement` và `FormCustomerManagement` nếu `CurrentRole != "Admin"`. `FormUserManagement` hỗ trợ tạo/cập nhật/khóa/xóa tài khoản (để trống ô Mật khẩu khi Sửa nếu không muốn đổi mật khẩu).
 
 ## Hướng dẫn chạy song song Backend API & WinForms Client
 
