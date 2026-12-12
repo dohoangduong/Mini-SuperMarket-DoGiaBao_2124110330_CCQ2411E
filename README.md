@@ -1,5 +1,10 @@
 # Mini-SuperMarket-DoGiaBao
 
+- **Mã định danh:** `DoGiaBao_2124110330_CCQ2411E`
+- **Sinh viên thực hiện:** Đỗ Gia Bảo
+- **MSSV:** `2124110330`
+- **Lớp:** `CCQ2411E`
+
 Hệ thống **Quản lý Siêu thị Mini** gồm Backend RESTful Web API (`MiniSupermarket.API`) và ứng dụng Desktop Client (`MiniSupermarket.WinForms`) được xây dựng trên **.NET 8.0**, tích hợp **bảo mật JWT (Stateless Authentication), phân quyền theo Role (`Admin` / `Cashier`), Data Annotations Validation và phân hệ Quản lý Người dùng (`Users`) đồng bộ với `AuthController`**.
 
 ## Cấu trúc Solution
