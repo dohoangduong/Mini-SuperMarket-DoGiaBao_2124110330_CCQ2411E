@@ -1,10 +1,14 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MiniSupermarket.API.Models
 {
     // Lớp biểu diễn thực thể Người dùng hệ thống có gắn ràng buộc Data Annotations
+    [Table("Users")]
     public class User
     {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int UserId { get; set; }
 
         [Required(ErrorMessage = "Tên đăng nhập không được để trống!")]

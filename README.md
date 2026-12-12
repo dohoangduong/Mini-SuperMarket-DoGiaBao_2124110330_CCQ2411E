@@ -5,7 +5,16 @@
 - **MSSV:** `2124110330`
 - **Lớp:** `CCQ2411E`
 
-Hệ thống **Quản lý Siêu thị Mini** gồm Backend RESTful Web API (`MiniSupermarket.API`) và ứng dụng Desktop Client (`MiniSupermarket.WinForms`) được xây dựng trên **.NET 8.0**, tích hợp **bảo mật JWT (Stateless Authentication), phân quyền theo Role (`Admin` / `Cashier`), Data Annotations Validation và phân hệ Quản lý Người dùng (`Users`) đồng bộ với `AuthController`**.
+Hệ thống **Quản lý Siêu thị Mini** gồm Backend RESTful Web API (`MiniSupermarket.API`) và ứng dụng Desktop Client (`MiniSupermarket.WinForms`) được xây dựng trên **.NET 8.0**, tích hợp **SQL Server & Entity Framework Core 8 Code-First (`SupermarketDbContext`), bảo mật JWT (Stateless Authentication), phân quyền theo Role (`Admin` / `Cashier`), Data Annotations Validation và phân hệ Quản lý Người dùng (`Users`) đồng bộ với `AuthController`**.
+
+## Cấu trúc Nhánh (Branch Structure)
+
+| Nhánh | Nội dung chính |
+|---|---|
+| `buoi-1` | API CRUD cơ bản (In-Memory) cho `Categories` & `Customers` + WinForms Client |
+| `buoi-2` | Bảo mật JWT (`AuthController`), phân quyền Role (`Admin`/`Cashier`), Data Annotations & `Users` |
+| `buoi-3` | Tích hợp **SQL Server** & **EF Core 8 Code-First** (`SupermarketDbContext`, Migrations, `async/await`) |
+| `main` | Nhánh chính đồng bộ phiên bản hoàn chỉnh mới nhất |
 
 ## Cấu trúc Solution
 
@@ -21,10 +30,13 @@ Mini-SuperMarket-DoGiaBao/
 │   │   ├── CustomersController.cs
 │   │   └── UsersController.cs
 │   ├── Data/
-│   │   └── UserStore.cs
+│   │   └── SupermarketDbContext.cs
+│   ├── Migrations/
+│   │   └── InitialCreateDatabase
 │   ├── Models/
 │   │   ├── Category.cs
 │   │   ├── Customer.cs
+│   │   ├── Product.cs
 │   │   └── User.cs
 │   ├── Properties/
 │   │   └── launchSettings.json
@@ -40,10 +52,30 @@ Mini-SuperMarket-DoGiaBao/
     └── Program.cs
 ```
 
-## Bảo mật JWT & Tài khoản Kiểm thử (`UserStore`)
+## Cấu hình SQL Server & EF Core Migrations
+
+- **Database:** `DoGiaBaoMiniSupermarketDb` (tạo tự động qua EF Core Code-First với 4 bảng: `Categories`, `Products`, `Customers`, `Users` cùng dữ liệu mồi `5` nhóm hàng, `3` khách hàng, `3` tài khoản).
+- **Mẫu Connection String trong `MiniSupermarket.API/appsettings.json`:**
+  - **Máy cá nhân (Windows Authentication / LocalDB):**
+    ```json
+    "ConnectionStrings": {
+      "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=DoGiaBaoMiniSupermarketDb;Trusted_Connection=True;TrustServerCertificate=True;"
+    }
+    ```
+  - **Máy phòng thực hành (SQL Server Authentication `sa`):**
+    ```json
+    "ConnectionStrings": {
+      "DefaultConnection": "Server=.;Database=DoGiaBaoMiniSupermarketDb;User Id=sa;Password=123456;MultipleActiveResultSets=true;TrustServerCertificate=True"
+    }
+    ```
+- **Khởi tạo / Cập nhật Database:**
+  - Package Manager Console (Visual Studio): `Update-Database`
+  - .NET CLI: `dotnet ef database update --project MiniSupermarket.API`
+
+## Bảo mật JWT & Tài khoản Kiểm thử (Seeded `Users`)
 
 - **Xác thực JWT Bearer:** Tất cả endpoint nghiệp vụ (`Categories`, `Customers`, `Users`) yêu cầu header `Authorization: Bearer <token>` (ký `HS256`, thời hạn 2 giờ). Swagger UI (`https://localhost:7123/swagger`) có sẵn nút **Authorize** để dán `Bearer <token>` kiểm thử trực tiếp.
-- **Tài khoản mẫu trong `UserStore.Users` (`POST /api/auth/login`):**
+- **Tài khoản mẫu được Seed trong SQL Server (`POST /api/auth/login`):**
 
 | ID | Tài khoản | Mật khẩu | Họ và tên | Vai trò (`Role`) | Trạng thái | Quyền hạn |
 |---|---|---|---|---|---|---|
@@ -58,12 +90,12 @@ Base URL (HTTPS Development): `https://localhost:7123` (Swagger UI: `https://loc
 ### 1. Xác thực (`AuthController`)
 | Phương thức | Endpoint | Quyền | Mô tả |
 |---|---|---|---|
-| `POST` | `/api/auth/login` | Public | Tra cứu từ `UserStore.Users`, trả `200 OK` `{ success, token, role }`, `401` nếu sai tài khoản/mật khẩu, `403` nếu `IsActive == false` |
+| `POST` | `/api/auth/login` | Public | Tra cứu từ bảng `Users` trong SQL Server, trả `200 OK` `{ success, token, role }`, `401` nếu sai tài khoản/mật khẩu, `403` nếu `IsActive == false` |
 
 ### 2. Phân hệ Nhóm hàng (`CategoriesController` — `[Authorize]`)
 | Phương thức | Endpoint | Quyền | Mô tả |
 |---|---|---|---|
-| `GET` | `/api/categories` | `Admin`, `Cashier` | Lấy toàn bộ danh sách nhóm hàng (5 bản ghi mẫu In-Memory) |
+| `GET` | `/api/categories` | `Admin`, `Cashier` | Lấy toàn bộ danh sách nhóm hàng từ SQL Server (`5` bản ghi mẫu Seeded) |
 | `GET` | `/api/categories/{id}` | `Admin`, `Cashier` | Lấy chi tiết nhóm hàng theo ID (`404` nếu không tồn tại) |
 | `GET` | `/api/categories/search?keyword=...` | `Admin`, `Cashier` | Tìm kiếm nhóm hàng theo tên (`400` nếu từ khóa rỗng) |
 | `POST` | `/api/categories` | `Admin`, `Cashier` | Thêm mới nhóm hàng (`400` nếu tên rỗng, trả `201 Created`) |
@@ -75,7 +107,7 @@ Base URL (HTTPS Development): `https://localhost:7123` (Swagger UI: `https://loc
 ### 3. Phân hệ Khách hàng (`CustomersController` — `[Authorize(Roles = "Admin,Cashier")]`)
 | Phương thức | Endpoint | Quyền | Mô tả |
 |---|---|---|---|
-| `GET` | `/api/customers` | `Admin`, `Cashier` | Lấy toàn bộ danh sách khách hàng (5 bản ghi mẫu In-Memory) |
+| `GET` | `/api/customers` | `Admin`, `Cashier` | Lấy toàn bộ danh sách khách hàng từ SQL Server (`3` bản ghi mẫu Seeded) |
 | `GET` | `/api/customers/{id}` | `Admin`, `Cashier` | Lấy chi tiết khách hàng theo ID (`404` nếu không tồn tại) |
 | `GET` | `/api/customers/search?keyword=...` | `Admin`, `Cashier` | Tìm kiếm theo tên hoặc số điện thoại (`400` nếu từ khóa rỗng) |
 | `POST` | `/api/customers` | `Admin`, `Cashier` | Thêm khách hàng mới (`400` nếu vi phạm Data Annotations, `409 Conflict` nếu trùng SĐT, `201 Created`) |

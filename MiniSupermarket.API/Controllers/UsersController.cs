@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Data;
 using MiniSupermarket.API.Models;
 using System.ComponentModel.DataAnnotations;
@@ -11,6 +12,14 @@ namespace MiniSupermarket.API.Controllers
     [Authorize(Roles = "Admin")] // Chỉ Admin mới được phép quản lý người dùng
     public class UsersController : ControllerBase
     {
+        private readonly SupermarketDbContext _context;
+
+        // Tiêm DbContext thông qua Constructor Injection
+        public UsersController(SupermarketDbContext context)
+        {
+            _context = context;
+        }
+
         private static UserResponseDto ToDto(User user) => new()
         {
             UserId = user.UserId,
@@ -23,19 +32,30 @@ namespace MiniSupermarket.API.Controllers
         private static bool IsValidRole(string role) =>
             role == "Admin" || role == "Cashier";
 
-        // 1. READ: Lấy toàn bộ danh sách người dùng (GET /api/users)
+        // 1. READ: Lấy toàn bộ danh sách người dùng từ SQL Server (GET /api/users)
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            var result = UserStore.Users.Select(ToDto).ToList();
+            var result = await _context.Users
+                .AsNoTracking()
+                .Select(u => new UserResponseDto
+                {
+                    UserId = u.UserId,
+                    Username = u.Username,
+                    FullName = u.FullName,
+                    Role = u.Role,
+                    IsActive = u.IsActive
+                })
+                .ToListAsync();
+
             return Ok(result);
         }
 
         // 2. READ: Lấy chi tiết một người dùng theo ID (GET /api/users/{id})
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            var user = UserStore.Users.FirstOrDefault(u => u.UserId == id);
+            var user = await _context.Users.FindAsync(id);
             if (user == null)
             {
                 return NotFound(new { message = "Không tìm thấy người dùng!" });
@@ -46,47 +66,56 @@ namespace MiniSupermarket.API.Controllers
 
         // 3. SEARCH: Tìm kiếm người dùng theo Username hoặc FullName (GET /api/users/search?keyword=...)
         [HttpGet("search")]
-        public IActionResult Search([FromQuery] string? keyword)
+        public async Task<IActionResult> Search([FromQuery] string? keyword)
         {
             if (string.IsNullOrWhiteSpace(keyword))
             {
                 return BadRequest(new { message = "Vui lòng nhập từ khóa tìm kiếm!" });
             }
 
-            var result = UserStore.Users
-                .Where(u => u.Username.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                         || u.FullName.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-                .Select(ToDto)
-                .ToList();
+            var result = await _context.Users
+                .AsNoTracking()
+                .Where(u => u.Username.Contains(keyword)
+                         || u.FullName.Contains(keyword))
+                .Select(u => new UserResponseDto
+                {
+                    UserId = u.UserId,
+                    Username = u.Username,
+                    FullName = u.FullName,
+                    Role = u.Role,
+                    IsActive = u.IsActive
+                })
+                .ToListAsync();
 
             return Ok(result);
         }
 
-        // 4. CREATE: Tạo mới người dùng (POST /api/users)
+        // 4. CREATE: Tạo mới người dùng trong SQL Server (POST /api/users)
         [HttpPost]
-        public IActionResult Create([FromBody] User newUser)
+        public async Task<IActionResult> Create([FromBody] User newUser)
         {
             if (!IsValidRole(newUser.Role))
             {
                 return BadRequest(new { message = "Vai trò chỉ được phép là Admin hoặc Cashier!" });
             }
 
-            if (UserStore.Users.Any(u => u.Username.Equals(newUser.Username, StringComparison.OrdinalIgnoreCase)))
+            var normalizedUsername = newUser.Username.Trim().ToLower();
+            if (await _context.Users.AnyAsync(u => u.Username.ToLower() == normalizedUsername))
             {
                 return Conflict(new { message = "Tên đăng nhập này đã tồn tại!" });
             }
 
-            newUser.UserId = UserStore.Users.Count > 0 ? UserStore.Users.Max(u => u.UserId) + 1 : 1;
-            UserStore.Users.Add(newUser);
+            _context.Users.Add(newUser);
+            await _context.SaveChangesAsync();
 
             return CreatedAtAction(nameof(GetById), new { id = newUser.UserId }, ToDto(newUser));
         }
 
-        // 5. UPDATE: Cập nhật thông tin người dùng (PUT /api/users/{id})
+        // 5. UPDATE: Cập nhật thông tin người dùng trong SQL Server (PUT /api/users/{id})
         [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] UpdateUserDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateUserDto dto)
         {
-            var user = UserStore.Users.FirstOrDefault(u => u.UserId == id);
+            var user = await _context.Users.FindAsync(id);
             if (user == null)
             {
                 return NotFound(new { message = "Không tìm thấy người dùng cần sửa!" });
@@ -111,14 +140,15 @@ namespace MiniSupermarket.API.Controllers
             user.Role = dto.Role;
             user.IsActive = dto.IsActive;
 
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
-        // 6. DELETE: Xóa người dùng theo ID (DELETE /api/users/{id})
+        // 6. DELETE: Xóa người dùng theo ID khỏi SQL Server (DELETE /api/users/{id})
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var user = UserStore.Users.FirstOrDefault(u => u.UserId == id);
+            var user = await _context.Users.FindAsync(id);
             if (user == null)
             {
                 return NotFound(new { message = "Không tìm thấy người dùng cần xóa!" });
@@ -130,7 +160,8 @@ namespace MiniSupermarket.API.Controllers
                 return BadRequest(new { message = "Không thể xóa tài khoản quản trị mặc định hoặc tài khoản đang đăng nhập!" });
             }
 
-            UserStore.Users.Remove(user);
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
             return NoContent();
         }
     }

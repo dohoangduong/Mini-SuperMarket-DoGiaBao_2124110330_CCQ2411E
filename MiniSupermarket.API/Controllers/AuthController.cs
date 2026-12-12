@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using MiniSupermarket.API.Data;
 using System.IdentityModel.Tokens.Jwt;
@@ -12,19 +13,24 @@ namespace MiniSupermarket.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IConfiguration _configuration;
+        private readonly SupermarketDbContext _context;
 
-        public AuthController(IConfiguration configuration)
+        public AuthController(IConfiguration configuration, SupermarketDbContext context)
         {
             _configuration = configuration;
+            _context = context;
         }
 
-        // Endpoint Đăng nhập: POST /api/auth/login (tra cứu trực tiếp từ UserStore.Users)
+        // Endpoint Đăng nhập: POST /api/auth/login (tra cứu trực tiếp từ bảng Users trong SQL Server)
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequestDto request)
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
         {
-            var user = UserStore.Users.FirstOrDefault(u =>
-                u.Username.Equals(request.Username, StringComparison.OrdinalIgnoreCase)
-                && u.Password == request.Password);
+            var normalizedUsername = (request.Username ?? string.Empty).Trim().ToLower();
+            var user = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u =>
+                    u.Username.ToLower() == normalizedUsername
+                    && u.Password == request.Password);
 
             if (user == null)
             {
