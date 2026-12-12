@@ -32,10 +32,13 @@ Mini-SuperMarket-DoGiaBao/
 │   ├── Data/
 │   │   └── SupermarketDbContext.cs
 │   ├── Migrations/
-│   │   └── InitialCreateDatabase
+│   │   ├── InitialCreateDatabase
+│   │   └── AddOrdersAndSeed15Categories
 │   ├── Models/
 │   │   ├── Category.cs
 │   │   ├── Customer.cs
+│   │   ├── Order.cs
+│   │   ├── OrderDetail.cs
 │   │   ├── Product.cs
 │   │   └── User.cs
 │   ├── Properties/
@@ -54,7 +57,7 @@ Mini-SuperMarket-DoGiaBao/
 
 ## Cấu hình SQL Server & EF Core Migrations
 
-- **Database:** `DoGiaBaoMiniSupermarketDb` (tạo tự động qua EF Core Code-First với 4 bảng: `Categories`, `Products`, `Customers`, `Users` cùng dữ liệu mồi `5` nhóm hàng, `3` khách hàng, `3` tài khoản).
+- **Database:** `DoGiaBaoMiniSupermarketDb` (tạo tự động qua EF Core Code-First với đủ **6 bảng cốt lõi**: `Users`, `Categories`, `Products`, `Customers`, `Orders`, `OrderDetails` cùng dữ liệu mồi **15 nhóm hàng**, `5` sản phẩm, `3` khách hàng, `3` tài khoản, `2` hóa đơn, `3` chi tiết hóa đơn).
 - **Mẫu Connection String trong `MiniSupermarket.API/appsettings.json`:**
   - **Máy cá nhân (Windows Authentication / LocalDB):**
     ```json
@@ -95,7 +98,7 @@ Base URL (HTTPS Development): `https://localhost:7123` (Swagger UI: `https://loc
 ### 2. Phân hệ Nhóm hàng (`CategoriesController` — `[Authorize]`)
 | Phương thức | Endpoint | Quyền | Mô tả |
 |---|---|---|---|
-| `GET` | `/api/categories` | `Admin`, `Cashier` | Lấy toàn bộ danh sách nhóm hàng từ SQL Server (`5` bản ghi mẫu Seeded) |
+| `GET` | `/api/categories` | `Admin`, `Cashier` | Lấy toàn bộ danh sách nhóm hàng từ SQL Server (`15` bản ghi mẫu Seeded) |
 | `GET` | `/api/categories/{id}` | `Admin`, `Cashier` | Lấy chi tiết nhóm hàng theo ID (`404` nếu không tồn tại) |
 | `GET` | `/api/categories/search?keyword=...` | `Admin`, `Cashier` | Tìm kiếm nhóm hàng theo tên (`400` nếu từ khóa rỗng) |
 | `POST` | `/api/categories` | `Admin`, `Cashier` | Thêm mới nhóm hàng (`400` nếu tên rỗng, trả `201 Created`) |
