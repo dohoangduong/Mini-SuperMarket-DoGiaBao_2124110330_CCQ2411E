@@ -1,13 +1,13 @@
 # Mini-SuperMarket-DoGiaBao
 
-- **Mã định danh:** `DoGiaBao_2124110330_CCQ2411E`
-- **Sinh viên thực hiện:** Đỗ Gia Bảo
-- **MSSV:** `2124110330`
-- **Lớp:** `CCQ2411E`
+- **Identifier:** `DoGiaBao_2124110330_CCQ2411E`
+- **Student Name:** Do Gia Bao
+- **Student ID:** `2124110330`
+- **Class:** `CCQ2411E`
 
-Hệ thống **Quản lý Siêu thị Mini** gồm Backend RESTful Web API (`MiniSupermarket.API`) và ứng dụng Desktop Client (`MiniSupermarket.WinForms`) được xây dựng trên **.NET 8.0**.
+The **Mini Supermarket Management** system consists of a Backend RESTful Web API (`MiniSupermarket.API`) and a Desktop Client (`MiniSupermarket.WinForms`) built on **.NET 8.0**.
 
-## Cấu trúc Solution
+## Solution Structure
 
 ```text
 Mini-SuperMarket-DoGiaBao/
@@ -31,45 +31,45 @@ Mini-SuperMarket-DoGiaBao/
     └── Program.cs
 ```
 
-## Danh sách API Endpoints
+## API Endpoints
 
 Base URL (HTTPS Development): `https://localhost:7123` (Swagger UI: `https://localhost:7123/swagger`)
 
-### 1. Phân hệ Nhóm hàng (`Categories`)
-| Phương thức | Endpoint | Mô tả |
+### 1. Categories Module (`Categories`)
+| Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/categories` | Lấy toàn bộ danh sách nhóm hàng (5 bản ghi mẫu In-Memory) |
-| `GET` | `/api/categories/{id}` | Lấy chi tiết nhóm hàng theo ID (`404` nếu không tồn tại) |
-| `GET` | `/api/categories/search?keyword=...` | Tìm kiếm nhóm hàng theo tên (`400` nếu từ khóa rỗng) |
-| `POST` | `/api/categories` | Thêm mới nhóm hàng (`400` nếu tên rỗng, trả `201 Created`) |
-| `PUT` | `/api/categories/{id}` | Cập nhật nhóm hàng theo ID (`204 NoContent` / `404 NotFound`) |
-| `DELETE` | `/api/categories/{id}` | Xóa nhóm hàng theo ID (`204 NoContent` / `404 NotFound`) |
+| `GET` | `/api/categories` | Retrieve all categories (`5` In-Memory sample records) |
+| `GET` | `/api/categories/{id}` | Retrieve category details by ID (`404` if not found) |
+| `GET` | `/api/categories/search?keyword=...` | Search categories by name (`400` if keyword is empty) |
+| `POST` | `/api/categories` | Create a new category (`400` if name is empty, returns `201 Created`) |
+| `PUT` | `/api/categories/{id}` | Update a category by ID (`204 NoContent` / `404 NotFound`) |
+| `DELETE` | `/api/categories/{id}` | Delete a category by ID (`204 NoContent` / `404 NotFound`) |
 
-### 2. Phân hệ Khách hàng (`Customers`)
-| Phương thức | Endpoint | Mô tả |
+### 2. Customers Module (`Customers`)
+| Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/customers` | Lấy toàn bộ danh sách khách hàng (5 bản ghi mẫu In-Memory) |
-| `GET` | `/api/customers/{id}` | Lấy chi tiết khách hàng theo ID (`404` nếu không tồn tại) |
-| `GET` | `/api/customers/search?keyword=...` | Tìm kiếm theo tên hoặc số điện thoại (`400` nếu từ khóa rỗng) |
-| `POST` | `/api/customers` | Thêm khách hàng mới (`400` nếu thiếu tên/SĐT, `409 Conflict` nếu trùng SĐT, trả `201 Created`) |
-| `PUT` | `/api/customers/{id}` | Cập nhật 5 trường thông tin khách hàng (`204 NoContent` / `404 NotFound`) |
-| `DELETE` | `/api/customers/{id}` | Xóa khách hàng theo ID (`204 NoContent` / `404 NotFound`) |
+| `GET` | `/api/customers` | Retrieve all customers (`5` In-Memory sample records) |
+| `GET` | `/api/customers/{id}` | Retrieve customer details by ID (`404` if not found) |
+| `GET` | `/api/customers/search?keyword=...` | Search by name or phone number (`400` if keyword is empty) |
+| `POST` | `/api/customers` | Create a new customer (`400` if name/phone is missing, `409 Conflict` on duplicate phone number, returns `201 Created`) |
+| `PUT` | `/api/customers/{id}` | Update all 5 customer fields (`204 NoContent` / `404 NotFound`) |
+| `DELETE` | `/api/customers/{id}` | Delete a customer by ID (`204 NoContent` / `404 NotFound`) |
 
-## Hướng dẫn chạy song song Backend API & WinForms Client
+## How to Run Backend API & WinForms Client Together
 
-### Cách 1: Dùng `dotnet` CLI (Windows PowerShell)
-Mở **Terminal 1** để chạy Backend Web API (`https://localhost:7123`):
+### Option 1: Using `dotnet` CLI (Windows PowerShell)
+Open **Terminal 1** to run the Backend Web API (`https://localhost:7123`):
 ```powershell
 dotnet run --project MiniSupermarket.API/MiniSupermarket.API.csproj --launch-profile https
 ```
 
-Mở **Terminal 2** để chạy ứng dụng WinForms Client:
+Open **Terminal 2** to run the WinForms Client:
 ```powershell
 dotnet run --project MiniSupermarket.WinForms/MiniSupermarket.WinForms.csproj
 ```
 
-### Cách 2: Dùng Visual Studio 2022
-1. Mở file `Mini-SuperMarket-DoGiaBao.sln` bằng **Visual Studio 2022**.
-2. Nếu là lần đầu chạy HTTPS cục bộ, chạy lệnh `dotnet dev-certs https --trust` và chọn **Yes** để tin cậy chứng chỉ phát triển.
-3. Chuột phải vào Solution trong **Solution Explorer** -> **Configure Startup Projects...** -> chọn **Multiple startup projects**.
-4. Đặt **Action = Start** cho cả `MiniSupermarket.API` và `MiniSupermarket.WinForms`, sau đó nhấn **F5**.
+### Option 2: Using Visual Studio 2022
+1. Open `Mini-SuperMarket-DoGiaBao.sln` in **Visual Studio 2022**.
+2. If running local HTTPS for the first time, run `dotnet dev-certs https --trust` and select **Yes** to trust the development certificate.
+3. Right-click the Solution in **Solution Explorer** -> **Configure Startup Projects...** -> select **Multiple startup projects**.
+4. Set **Action = Start** for both `MiniSupermarket.API` and `MiniSupermarket.WinForms`, then press **F5**.
