@@ -1,22 +1,22 @@
 # Mini-SuperMarket-DoGiaBao
 
-- **Mã định danh:** `DoGiaBao_2124110330_CCQ2411E`
-- **Sinh viên thực hiện:** Đỗ Gia Bảo
-- **MSSV:** `2124110330`
-- **Lớp:** `CCQ2411E`
+- **Identifier:** `DoGiaBao_2124110330_CCQ2411E`
+- **Student Name:** Do Gia Bao
+- **Student ID:** `2124110330`
+- **Class:** `CCQ2411E`
 
-Hệ thống **Quản lý Siêu thị Mini** gồm Backend RESTful Web API (`MiniSupermarket.API`) và ứng dụng Desktop Client (`MiniSupermarket.WinForms`) được xây dựng trên **.NET 8.0**, tích hợp **SQL Server & Entity Framework Core 8 Code-First (`SupermarketDbContext`), bảo mật JWT (Stateless Authentication), phân quyền theo Role (`Admin` / `Cashier`), Data Annotations Validation và phân hệ Quản lý Người dùng (`Users`) đồng bộ với `AuthController`**.
+The **Mini Supermarket Management** system consists of a Backend RESTful Web API (`MiniSupermarket.API`) and a Desktop Client (`MiniSupermarket.WinForms`) built on **.NET 8.0**, integrating **SQL Server & Entity Framework Core 8 Code-First (`SupermarketDbContext`), JWT Stateless Authentication, Role-Based Access Control (`Admin` / `Cashier`), Data Annotations Validation, and a User Management module (`Users`) synchronized with `AuthController`**.
 
-## Cấu trúc Nhánh (Branch Structure)
+## Branch Structure
 
-| Nhánh | Nội dung chính |
+| Branch | Summary |
 |---|---|
-| `buoi-1` | API CRUD cơ bản (In-Memory) cho `Categories` & `Customers` + WinForms Client |
-| `buoi-2` | Bảo mật JWT (`AuthController`), phân quyền Role (`Admin`/`Cashier`), Data Annotations & `Users` |
-| `buoi-3` | Tích hợp **SQL Server** & **EF Core 8 Code-First** (`SupermarketDbContext`, Migrations, `async/await`) |
-| `main` | Nhánh chính đồng bộ phiên bản hoàn chỉnh mới nhất |
+| `buoi-1` | Basic In-Memory CRUD API for `Categories` & `Customers` + WinForms Client |
+| `buoi-2` | JWT Security (`AuthController`), Role-Based Authorization (`Admin`/`Cashier`), Data Annotations & `Users` |
+| `buoi-3` | **SQL Server** & **EF Core 8 Code-First** integration (`SupermarketDbContext`, Migrations, `async/await`) |
+| `main` | Main branch synchronized with the latest complete release |
 
-## Cấu trúc Solution
+## Solution Structure
 
 ```text
 Mini-SuperMarket-DoGiaBao/
@@ -55,100 +55,100 @@ Mini-SuperMarket-DoGiaBao/
     └── Program.cs
 ```
 
-## Cấu hình SQL Server & EF Core Migrations
+## SQL Server & EF Core Migrations
 
-- **Database:** `DoGiaBaoMiniSupermarketDb` (tạo tự động qua EF Core Code-First với đủ **6 bảng cốt lõi**: `Users`, `Categories`, `Products`, `Customers`, `Orders`, `OrderDetails` cùng dữ liệu mồi **15 nhóm hàng**, `5` sản phẩm, `3` khách hàng, `3` tài khoản, `2` hóa đơn, `3` chi tiết hóa đơn).
-- **Mẫu Connection String trong `MiniSupermarket.API/appsettings.json`:**
-  - **Máy cá nhân (Windows Authentication / LocalDB):**
+- **Database:** `DoGiaBaoMiniSupermarketDb` (automatically created via EF Core Code-First with all **6 core tables**: `Users`, `Categories`, `Products`, `Customers`, `Orders`, `OrderDetails`, along with seeded sample data: **15 categories**, `5` products, `3` customers, `3` user accounts, `2` orders, and `3` order details).
+- **Connection String templates in `MiniSupermarket.API/appsettings.json`:**
+  - **Personal machine (Windows Authentication / LocalDB):**
     ```json
     "ConnectionStrings": {
       "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=DoGiaBaoMiniSupermarketDb;Trusted_Connection=True;TrustServerCertificate=True;"
     }
     ```
-  - **Máy phòng thực hành (SQL Server Authentication `sa`):**
+  - **Lab machine (SQL Server Authentication `sa`):**
     ```json
     "ConnectionStrings": {
       "DefaultConnection": "Server=.;Database=DoGiaBaoMiniSupermarketDb;User Id=sa;Password=123456;MultipleActiveResultSets=true;TrustServerCertificate=True"
     }
     ```
-- **Khởi tạo / Cập nhật Database:**
+- **Initialize / Update Database:**
   - Package Manager Console (Visual Studio): `Update-Database`
   - .NET CLI: `dotnet ef database update --project MiniSupermarket.API`
 
-## Bảo mật JWT & Tài khoản Kiểm thử (Seeded `Users`)
+## JWT Security & Test Accounts (Seeded `Users`)
 
-- **Xác thực JWT Bearer:** Tất cả endpoint nghiệp vụ (`Categories`, `Customers`, `Users`) yêu cầu header `Authorization: Bearer <token>` (ký `HS256`, thời hạn 2 giờ). Swagger UI (`https://localhost:7123/swagger`) có sẵn nút **Authorize** để dán `Bearer <token>` kiểm thử trực tiếp.
-- **Tài khoản mẫu được Seed trong SQL Server (`POST /api/auth/login`):**
+- **JWT Bearer Authentication:** All business endpoints (`Categories`, `Customers`, `Users`) require the `Authorization: Bearer <token>` header (signed with `HS256`, 2-hour expiration). Swagger UI (`https://localhost:7123/swagger`) provides an **Authorize** button to paste `Bearer <token>` for direct testing.
+- **Seeded Accounts in SQL Server (`POST /api/auth/login`):**
 
-| ID | Tài khoản | Mật khẩu | Họ và tên | Vai trò (`Role`) | Trạng thái | Quyền hạn |
+| ID | Username | Password | Full Name | Role | Status | Permissions |
 |---|---|---|---|---|---|---|
-| `1` | `admin` | `123456` | Quản trị viên hệ thống | `Admin` | Hoạt động | Toàn quyền: Nhóm hàng, Dashboard Admin, POS, Khách hàng, **Quản lý Người dùng** |
-| `2` | `cashier` | `123456` | Nhân viên Thu ngân 1 | `Cashier` | Hoạt động | Xem/Tìm/Thêm/Sửa Nhóm hàng & Khách hàng, POS Thu ngân (khóa Xóa Nhóm hàng/Khách hàng & Quản lý Người dùng) |
-| `3` | `cashier2` | `123456` | Nhân viên Thu ngân 2 | `Cashier` | Hoạt động | Tương tự `cashier` |
+| `1` | `admin` | `123456` | System Administrator | `Admin` | Active | Full access: Categories, Admin Dashboard, POS, Customers, **User Management** |
+| `2` | `cashier` | `123456` | Cashier Staff 1 | `Cashier` | Active | View/Search/Create/Update Categories & Customers, Cashier POS (Category/Customer deletion and User Management restricted) |
+| `3` | `cashier2` | `123456` | Cashier Staff 2 | `Cashier` | Active | Same as `cashier` |
 
-## Danh sách API Endpoints
+## API Endpoints
 
 Base URL (HTTPS Development): `https://localhost:7123` (Swagger UI: `https://localhost:7123/swagger`)
 
-### 1. Xác thực (`AuthController`)
-| Phương thức | Endpoint | Quyền | Mô tả |
+### 1. Authentication (`AuthController`)
+| Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `POST` | `/api/auth/login` | Public | Tra cứu từ bảng `Users` trong SQL Server, trả `200 OK` `{ success, token, role }`, `401` nếu sai tài khoản/mật khẩu, `403` nếu `IsActive == false` |
+| `POST` | `/api/auth/login` | Public | Queries the `Users` table in SQL Server; returns `200 OK` `{ success, token, role }`, `401` on invalid credentials, `403` if `IsActive == false` |
 
-### 2. Phân hệ Nhóm hàng (`CategoriesController` — `[Authorize]`)
-| Phương thức | Endpoint | Quyền | Mô tả |
+### 2. Categories Module (`CategoriesController` — `[Authorize]`)
+| Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `GET` | `/api/categories` | `Admin`, `Cashier` | Lấy toàn bộ danh sách nhóm hàng từ SQL Server (`15` bản ghi mẫu Seeded) |
-| `GET` | `/api/categories/{id}` | `Admin`, `Cashier` | Lấy chi tiết nhóm hàng theo ID (`404` nếu không tồn tại) |
-| `GET` | `/api/categories/search?keyword=...` | `Admin`, `Cashier` | Tìm kiếm nhóm hàng theo tên (`400` nếu từ khóa rỗng) |
-| `POST` | `/api/categories` | `Admin`, `Cashier` | Thêm mới nhóm hàng (`400` nếu tên rỗng, trả `201 Created`) |
-| `PUT` | `/api/categories/{id}` | `Admin`, `Cashier` | Cập nhật nhóm hàng theo ID (`204 NoContent` / `404 NotFound`) |
-| `DELETE` | `/api/categories/{id}` | **`Admin`** | Xóa nhóm hàng theo ID (`403 Forbidden` nếu là `Cashier`, `204 NoContent` nếu là `Admin`) |
-| `GET` | `/api/categories/admin-dashboard` | `Admin` | Kiểm tra quyền quản trị (`403 Forbidden` nếu là `Cashier`) |
-| `GET` | `/api/categories/staff-pos` | `Admin`, `Cashier` | Kiểm tra màn hình POS Thu ngân |
+| `GET` | `/api/categories` | `Admin`, `Cashier` | Retrieve all categories from SQL Server (`15` seeded records) |
+| `GET` | `/api/categories/{id}` | `Admin`, `Cashier` | Retrieve category details by ID (`404` if not found) |
+| `GET` | `/api/categories/search?keyword=...` | `Admin`, `Cashier` | Search categories by name (`400` if keyword is empty) |
+| `POST` | `/api/categories` | `Admin`, `Cashier` | Create a new category (`400` if name is empty, returns `201 Created`) |
+| `PUT` | `/api/categories/{id}` | `Admin`, `Cashier` | Update a category by ID (`204 NoContent` / `404 NotFound`) |
+| `DELETE` | `/api/categories/{id}` | **`Admin`** | Delete a category by ID (`403 Forbidden` for `Cashier`, `204 NoContent` for `Admin`) |
+| `GET` | `/api/categories/admin-dashboard` | `Admin` | Verify Admin role access (`403 Forbidden` for `Cashier`) |
+| `GET` | `/api/categories/staff-pos` | `Admin`, `Cashier` | Verify Cashier POS screen access |
 
-### 3. Phân hệ Khách hàng (`CustomersController` — `[Authorize(Roles = "Admin,Cashier")]`)
-| Phương thức | Endpoint | Quyền | Mô tả |
+### 3. Customers Module (`CustomersController` — `[Authorize(Roles = "Admin,Cashier")]`)
+| Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `GET` | `/api/customers` | `Admin`, `Cashier` | Lấy toàn bộ danh sách khách hàng từ SQL Server (`3` bản ghi mẫu Seeded) |
-| `GET` | `/api/customers/{id}` | `Admin`, `Cashier` | Lấy chi tiết khách hàng theo ID (`404` nếu không tồn tại) |
-| `GET` | `/api/customers/search?keyword=...` | `Admin`, `Cashier` | Tìm kiếm theo tên hoặc số điện thoại (`400` nếu từ khóa rỗng) |
-| `POST` | `/api/customers` | `Admin`, `Cashier` | Thêm khách hàng mới (`400` nếu vi phạm Data Annotations, `409 Conflict` nếu trùng SĐT, `201 Created`) |
-| `PUT` | `/api/customers/{id}` | `Admin`, `Cashier` | Cập nhật 5 trường thông tin khách hàng (`204 NoContent` / `404 NotFound`) |
-| `DELETE` | `/api/customers/{id}` | **`Admin`** | Xóa khách hàng theo ID (`403 Forbidden` nếu là `Cashier`, `204 NoContent` nếu là `Admin`) |
+| `GET` | `/api/customers` | `Admin`, `Cashier` | Retrieve all customers from SQL Server (`3` seeded records) |
+| `GET` | `/api/customers/{id}` | `Admin`, `Cashier` | Retrieve customer details by ID (`404` if not found) |
+| `GET` | `/api/customers/search?keyword=...` | `Admin`, `Cashier` | Search by name or phone number (`400` if keyword is empty) |
+| `POST` | `/api/customers` | `Admin`, `Cashier` | Create a new customer (`400` on Data Annotations validation failure, `409 Conflict` on duplicate phone number, `201 Created`) |
+| `PUT` | `/api/customers/{id}` | `Admin`, `Cashier` | Update all 5 customer fields (`204 NoContent` / `404 NotFound`) |
+| `DELETE` | `/api/customers/{id}` | **`Admin`** | Delete a customer by ID (`403 Forbidden` for `Cashier`, `204 NoContent` for `Admin`) |
 
-### 4. Phân hệ Quản lý Người dùng (`UsersController` — `[Authorize(Roles = "Admin")]`)
-| Phương thức | Endpoint | Quyền | Mô tả |
+### 4. User Management Module (`UsersController` — `[Authorize(Roles = "Admin")]`)
+| Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `GET` | `/api/users` | **`Admin`** | Lấy danh sách người dùng (`UserResponseDto`, ẩn `Password`) |
-| `GET` | `/api/users/{id}` | **`Admin`** | Lấy chi tiết người dùng theo ID (`404` nếu không tồn tại) |
-| `GET` | `/api/users/search?keyword=...` | **`Admin`** | Tìm kiếm theo `Username` hoặc `FullName` (`400` nếu từ khóa rỗng) |
-| `POST` | `/api/users` | **`Admin`** | Tạo người dùng mới (`400` nếu sai Validation/Role, `409 Conflict` nếu trùng `Username`, `201 Created`) |
-| `PUT` | `/api/users/{id}` | **`Admin`** | Cập nhật `FullName`, `Role`, `IsActive` (chỉ đổi `Password` khi nhập mật khẩu >= 6 ký tự) |
-| `DELETE` | `/api/users/{id}` | **`Admin`** | Xóa người dùng (`400 BadRequest` nếu xóa `admin` mặc định hoặc tài khoản đang đăng nhập) |
+| `GET` | `/api/users` | **`Admin`** | Retrieve all users (`UserResponseDto`, `Password` hidden) |
+| `GET` | `/api/users/{id}` | **`Admin`** | Retrieve user details by ID (`404` if not found) |
+| `GET` | `/api/users/search?keyword=...` | **`Admin`** | Search by `Username` or `FullName` (`400` if keyword is empty) |
+| `POST` | `/api/users` | **`Admin`** | Create a new user (`400` on invalid Validation/Role, `409 Conflict` on duplicate `Username`, `201 Created`) |
+| `PUT` | `/api/users/{id}` | **`Admin`** | Update `FullName`, `Role`, `IsActive` (`Password` is only updated when a password of >= 6 characters is provided) |
+| `DELETE` | `/api/users/{id}` | **`Admin`** | Delete a user (`400 BadRequest` if attempting to delete the default `admin` or the currently signed-in account) |
 
-## WinForms Client (`SessionManager`, `FormLogin` & Phân quyền Giao diện)
+## WinForms Client (`SessionManager`, `FormLogin` & UI Authorization)
 
-- **`SessionManager` & `ApiClientService`:** Lưu trữ `JwtToken` và `CurrentRole` dùng chung giữa các Form, tự động gắn header `Authorization: Bearer <token>` cho mọi yêu cầu HTTP.
-- **`FormLogin`:** Màn hình khởi chạy mặc định (`Program.cs`), xác thực qua `POST /api/auth/login` trước khi mở `FormMain` (hỗ trợ nút **Đăng xuất** để chuyển đổi tài khoản `admin` / `cashier`).
-- **`FormMain`:** Hiển thị vai trò đang đăng nhập và khóa nút **Quản lý Người dùng** (`"Quản lý Người dùng (Chỉ Admin)"`) nếu `CurrentRole != "Admin"`.
-- **`FormCategoryManagement`, `FormCustomerManagement` & `FormUserManagement`:** Dùng `GetAuthenticatedClient()` gắn Bearer Token cho toàn bộ thao tác CRUD/Tìm kiếm; khóa nút **Xóa** (`"Xóa (Chỉ Admin)"`) trên `FormCategoryManagement` và `FormCustomerManagement` nếu `CurrentRole != "Admin"`. `FormUserManagement` hỗ trợ tạo/cập nhật/khóa/xóa tài khoản (để trống ô Mật khẩu khi Sửa nếu không muốn đổi mật khẩu).
+- **`SessionManager` & `ApiClientService`:** Store shared `JwtToken` and `CurrentRole` across forms, automatically attaching the `Authorization: Bearer <token>` header to all HTTP requests.
+- **`FormLogin`:** Default startup form (`Program.cs`), authenticating via `POST /api/auth/login` before opening `FormMain` (supports a **Logout** button to switch between `admin` / `cashier` accounts).
+- **`FormMain`:** Displays the signed-in role and disables the **User Management** button when `CurrentRole != "Admin"`.
+- **`FormCategoryManagement`, `FormCustomerManagement` & `FormUserManagement`:** Use `GetAuthenticatedClient()` to attach the Bearer Token to all CRUD/Search operations; disable the **Delete** button on `FormCategoryManagement` and `FormCustomerManagement` when `CurrentRole != "Admin"`. `FormUserManagement` supports creating, updating, locking, and deleting accounts (leave the Password field blank when editing to keep the current password).
 
-## Hướng dẫn chạy song song Backend API & WinForms Client
+## How to Run Backend API & WinForms Client Together
 
-### Cách 1: Dùng `dotnet` CLI (Windows PowerShell)
-Mở **Terminal 1** để chạy Backend Web API (`https://localhost:7123`):
+### Option 1: Using `dotnet` CLI (Windows PowerShell)
+Open **Terminal 1** to run the Backend Web API (`https://localhost:7123`):
 ```powershell
 dotnet run --project MiniSupermarket.API/MiniSupermarket.API.csproj --launch-profile https
 ```
 
-Mở **Terminal 2** để chạy ứng dụng WinForms Client (`FormLogin`):
+Open **Terminal 2** to run the WinForms Client (`FormLogin`):
 ```powershell
 dotnet run --project MiniSupermarket.WinForms/MiniSupermarket.WinForms.csproj
 ```
 
-### Cách 2: Dùng Visual Studio 2022
-1. Mở file `Mini-SuperMarket-DoGiaBao.sln` bằng **Visual Studio 2022**.
-2. Nếu là lần đầu chạy HTTPS cục bộ, chạy lệnh `dotnet dev-certs https --trust` và chọn **Yes** để tin cậy chứng chỉ phát triển.
-3. Chuột phải vào Solution trong **Solution Explorer** -> **Configure Startup Projects...** -> chọn **Multiple startup projects**.
-4. Đặt **Action = Start** cho cả `MiniSupermarket.API` và `MiniSupermarket.WinForms`, sau đó nhấn **F5**.
+### Option 2: Using Visual Studio 2022
+1. Open `Mini-SuperMarket-DoGiaBao.sln` in **Visual Studio 2022**.
+2. If running local HTTPS for the first time, run `dotnet dev-certs https --trust` and select **Yes** to trust the development certificate.
+3. Right-click the Solution in **Solution Explorer** -> **Configure Startup Projects...** -> select **Multiple startup projects**.
+4. Set **Action = Start** for both `MiniSupermarket.API` and `MiniSupermarket.WinForms`, then press **F5**.
