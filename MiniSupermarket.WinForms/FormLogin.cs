@@ -19,27 +19,15 @@ namespace MiniSupermarket.WinForms
                 return;
             }
 
+            btnLogin.Enabled = false;
             try
             {
                 bool success = await ApiClientService.LoginAsync(username, password);
                 if (success)
                 {
-                    MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    Hide();
-                    using var mainForm = new FormMain();
-                    mainForm.ShowDialog();
-
-                    if (mainForm.IsLoggingOut)
-                    {
-                        txtPass.Text = string.Empty;
-                        Show();
-                        txtUser.Focus();
-                    }
-                    else
-                    {
-                        Close();
-                    }
+                    // Program.cs sẽ mở FormMainShell sau khi FormLogin đóng lại
+                    DialogResult = DialogResult.OK;
+                    Close();
                 }
                 else
                 {
@@ -49,6 +37,10 @@ namespace MiniSupermarket.WinForms
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi kết nối đến Server: " + ex.Message, "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnLogin.Enabled = true;
             }
         }
     }

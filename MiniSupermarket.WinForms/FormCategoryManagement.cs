@@ -1,4 +1,4 @@
-using System.Net.Http;
+﻿using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
@@ -14,30 +14,17 @@ namespace MiniSupermarket.WinForms
         // Cấu hình HttpClient có gắn kèm Bearer Token từ SessionManager
         private HttpClient GetAuthenticatedClient()
         {
-            var client = new HttpClient(new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-            })
-            {
-                BaseAddress = new Uri("https://localhost:7123/api/")
-            };
-
-            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
-            {
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-            }
-
-            return client;
+            return ApiClientService.CreateClient();
         }
 
         // Phân quyền giao diện và tự động tải danh sách nhóm hàng khi mở Form
         private async void FormCategoryManagement_Load(object? sender, EventArgs e)
         {
-            if (SessionManager.CurrentRole != "Admin")
+            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Warehouse")
             {
                 btnDelete.Enabled = false;
                 btnDelete.BackColor = Color.FromArgb(148, 163, 184);
-                btnDelete.Text = "Xóa (Chỉ Admin)";
+                btnDelete.Text = "Xóa (Chỉ Admin/Kho)";
             }
 
             Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
@@ -49,7 +36,7 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
-                using var client = GetAuthenticatedClient();
+                var client = GetAuthenticatedClient();
                 var categories = await client.GetFromJsonAsync<List<CategoryDto>>("categories");
                 dgvCategories.DataSource = categories;
             }
@@ -82,7 +69,7 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
-                using var client = GetAuthenticatedClient();
+                var client = GetAuthenticatedClient();
                 var newCat = new
                 {
                     CategoryName = txtCategoryName.Text.Trim(),
@@ -118,7 +105,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                using var client = GetAuthenticatedClient();
+                var client = GetAuthenticatedClient();
                 var updateCat = new
                 {
                     CategoryId = id,
@@ -135,7 +122,7 @@ namespace MiniSupermarket.WinForms
                 }
                 else
                 {
-                    MessageBox.Show("Cập nhật thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(await ApiClientService.ReadErrorAsync(response), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
@@ -158,7 +145,7 @@ namespace MiniSupermarket.WinForms
             {
                 try
                 {
-                    using var client = GetAuthenticatedClient();
+                    var client = GetAuthenticatedClient();
                     var response = await client.DeleteAsync($"categories/{id}");
                     if (response.IsSuccessStatusCode)
                     {
@@ -168,11 +155,11 @@ namespace MiniSupermarket.WinForms
                     }
                     else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
                     {
-                        MessageBox.Show("Bạn không có quyền xóa nhóm hàng! Chỉ Admin mới được phép.", "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show("Bạn không có quyền xóa nhóm hàng! Vai trò hiện tại không đủ quyền.", "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                     else
                     {
-                        MessageBox.Show("Xóa thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(await ApiClientService.ReadErrorAsync(response), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
                 catch (Exception ex)
@@ -194,7 +181,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                using var client = GetAuthenticatedClient();
+                var client = GetAuthenticatedClient();
                 var result = await client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvCategories.DataSource = result;
             }

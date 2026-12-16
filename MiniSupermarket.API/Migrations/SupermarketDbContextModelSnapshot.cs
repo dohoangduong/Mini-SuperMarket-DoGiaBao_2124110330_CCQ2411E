@@ -847,137 +847,137 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             UserId = 1,
-                            FullName = "Quản trị viên hệ thống",
+                            FullName = "Nguyễn Quản Trị",
                             IsActive = true,
                             Password = "123456",
                             Role = "Admin",
-                            Username = "admin"
+                            Username = "admin01"
                         },
                         new
                         {
                             UserId = 2,
-                            FullName = "Nhân viên Thu ngân 1",
+                            FullName = "Trần Giám Đốc",
                             IsActive = true,
                             Password = "123456",
-                            Role = "Cashier",
-                            Username = "cashier"
+                            Role = "Admin",
+                            Username = "admin02"
                         },
                         new
                         {
                             UserId = 3,
-                            FullName = "Nhân viên Thu ngân 2",
+                            FullName = "Lê Thu Ngân",
                             IsActive = true,
                             Password = "123456",
                             Role = "Cashier",
-                            Username = "cashier2"
+                            Username = "cashier01"
                         },
                         new
                         {
                             UserId = 4,
-                            FullName = "Quản trị viên Ca tối",
+                            FullName = "Phạm Bán Hàng",
                             IsActive = true,
                             Password = "123456",
-                            Role = "Admin",
-                            Username = "admin2"
+                            Role = "Cashier",
+                            Username = "cashier02"
                         },
                         new
                         {
                             UserId = 5,
-                            FullName = "Nguyễn Thị Mai",
+                            FullName = "Hoàng Thu Ngân",
                             IsActive = true,
                             Password = "123456",
                             Role = "Cashier",
-                            Username = "cashier3"
+                            Username = "cashier03"
                         },
                         new
                         {
                             UserId = 6,
-                            FullName = "Trần Văn Hùng",
+                            FullName = "Vũ Thị Quầy",
                             IsActive = true,
                             Password = "123456",
                             Role = "Cashier",
-                            Username = "cashier4"
+                            Username = "cashier04"
                         },
                         new
                         {
                             UserId = 7,
-                            FullName = "Lê Thị Hồng",
+                            FullName = "Đỗ Bán Lẻ",
                             IsActive = true,
                             Password = "123456",
                             Role = "Cashier",
-                            Username = "cashier5"
+                            Username = "cashier05"
                         },
                         new
                         {
                             UserId = 8,
-                            FullName = "Phạm Quốc Anh",
+                            FullName = "Ngô Quản Kho",
                             IsActive = true,
                             Password = "123456",
-                            Role = "Cashier",
-                            Username = "cashier6"
+                            Role = "Warehouse",
+                            Username = "ware01"
                         },
                         new
                         {
                             UserId = 9,
-                            FullName = "Võ Thị Bích Ngọc",
+                            FullName = "Bùi Kiểm Kê",
                             IsActive = true,
                             Password = "123456",
-                            Role = "Cashier",
-                            Username = "cashier7"
+                            Role = "Warehouse",
+                            Username = "ware02"
                         },
                         new
                         {
                             UserId = 10,
-                            FullName = "Hoàng Gia Khánh",
+                            FullName = "Dương Thủ Kho",
                             IsActive = true,
                             Password = "123456",
-                            Role = "Cashier",
-                            Username = "cashier8"
+                            Role = "Warehouse",
+                            Username = "ware03"
                         },
                         new
                         {
                             UserId = 11,
-                            FullName = "Đặng Thùy Trang",
+                            FullName = "Lý Nhập Hàng",
                             IsActive = true,
                             Password = "123456",
-                            Role = "Cashier",
-                            Username = "cashier9"
+                            Role = "Warehouse",
+                            Username = "ware04"
                         },
                         new
                         {
                             UserId = 12,
-                            FullName = "Bùi Minh Đức",
+                            FullName = "Đặng Hỗ Trợ",
                             IsActive = true,
                             Password = "123456",
-                            Role = "Cashier",
-                            Username = "cashier10"
+                            Role = "Admin",
+                            Username = "admin_backup"
                         },
                         new
                         {
                             UserId = 13,
-                            FullName = "Ngô Thanh Hà",
+                            FullName = "Hồ Ca Chiều",
                             IsActive = true,
                             Password = "123456",
                             Role = "Cashier",
-                            Username = "cashier11"
+                            Username = "cashier06"
                         },
                         new
                         {
                             UserId = 14,
-                            FullName = "Lý Hoàng Long",
+                            FullName = "Trương Vận Chuyển",
                             IsActive = true,
                             Password = "123456",
-                            Role = "Cashier",
-                            Username = "cashier12"
+                            Role = "Warehouse",
+                            Username = "ware05"
                         },
                         new
                         {
                             UserId = 15,
-                            FullName = "Trương Kiều Oanh",
+                            FullName = "Mai Giám Sát",
                             IsActive = true,
                             Password = "123456",
-                            Role = "Cashier",
-                            Username = "cashier13"
+                            Role = "Admin",
+                            Username = "supervisor"
                         });
                 });
 

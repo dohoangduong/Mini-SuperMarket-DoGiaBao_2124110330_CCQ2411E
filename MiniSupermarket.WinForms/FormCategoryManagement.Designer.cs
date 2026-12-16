@@ -1,4 +1,4 @@
-namespace MiniSupermarket.WinForms
+﻿namespace MiniSupermarket.WinForms
 {
     partial class FormCategoryManagement
     {
@@ -259,6 +259,13 @@ namespace MiniSupermarket.WinForms
             Text = "Quản lý Nhóm hàng - Mini Supermarket";
             Load += FormCategoryManagement_Load;
 
+            grpInput.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            grpSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtCategoryName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtDescription.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtKeyword.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            btnSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            dgvCategories.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             grpInput.ResumeLayout(false);
             grpInput.PerformLayout();
             grpSearch.ResumeLayout(false);

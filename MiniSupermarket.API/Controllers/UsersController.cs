@@ -30,7 +30,42 @@ namespace MiniSupermarket.API.Controllers
         };
 
         private static bool IsValidRole(string role) =>
-            role == "Admin" || role == "Cashier";
+            role == "Admin" || role == "Cashier" || role == "Warehouse";
+
+        // PUT /api/users/{id}/reset-password: đặt lại mật khẩu về 123456
+        [HttpPut("{id}/reset-password")]
+        public async Task<IActionResult> ResetPassword(int id)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null)
+            {
+                return NotFound(new { message = "Không tìm thấy người dùng!" });
+            }
+
+            user.Password = "123456";
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Đã đặt lại mật khẩu về 123456!" });
+        }
+
+        // PUT /api/users/{id}/toggle-lock: đảo trạng thái khóa/mở khóa
+        [HttpPut("{id}/toggle-lock")]
+        public async Task<IActionResult> ToggleLock(int id)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null)
+            {
+                return NotFound(new { message = "Không tìm thấy người dùng!" });
+            }
+
+            if (user.Username.Equals(User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest(new { message = "Không thể tự khóa tài khoản của chính mình!" });
+            }
+
+            user.IsActive = !user.IsActive;
+            await _context.SaveChangesAsync();
+            return Ok(new { message = user.IsActive ? "Đã mở khóa tài khoản!" : "Đã khóa tài khoản!", isActive = user.IsActive });
+        }
 
         // 1. READ: Lấy toàn bộ danh sách người dùng từ SQL Server (GET /api/users)
         [HttpGet]
@@ -96,7 +131,7 @@ namespace MiniSupermarket.API.Controllers
         {
             if (!IsValidRole(newUser.Role))
             {
-                return BadRequest(new { message = "Vai trò chỉ được phép là Admin hoặc Cashier!" });
+                return BadRequest(new { message = "Vai trò chỉ được phép là Admin, Cashier hoặc Warehouse!" });
             }
 
             var normalizedUsername = newUser.Username.Trim().ToLower();
@@ -123,7 +158,7 @@ namespace MiniSupermarket.API.Controllers
 
             if (!IsValidRole(dto.Role))
             {
-                return BadRequest(new { message = "Vai trò chỉ được phép là Admin hoặc Cashier!" });
+                return BadRequest(new { message = "Vai trò chỉ được phép là Admin, Cashier hoặc Warehouse!" });
             }
 
             if (!string.IsNullOrWhiteSpace(dto.Password))

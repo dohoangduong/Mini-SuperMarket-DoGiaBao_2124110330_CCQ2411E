@@ -40,6 +40,20 @@ namespace MiniSupermarket.API.Controllers
             return Ok(customer);
         }
 
+        // GET /api/customers/phone/{phone}: POS tra cứu khách hàng thân thiết theo SĐT
+        [HttpGet("phone/{phone}")]
+        public async Task<IActionResult> GetByPhone(string phone)
+        {
+            var customer = await _context.Customers.AsNoTracking()
+                .FirstOrDefaultAsync(c => c.PhoneNumber == phone.Trim());
+            if (customer == null)
+            {
+                return NotFound(new { message = "Không tìm thấy khách hàng với số điện thoại này!" });
+            }
+
+            return Ok(customer);
+        }
+
         // 3. SEARCH: Tìm kiếm khách hàng theo Tên hoặc Số điện thoại (GET /api/customers/search?keyword=...)
         [HttpGet("search")]
         public async Task<IActionResult> Search([FromQuery] string? keyword)
@@ -106,7 +120,6 @@ namespace MiniSupermarket.API.Controllers
 
         // 6. DELETE: Chỉ tài khoản có Role = Admin mới được phép xóa khách hàng
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var customer = await _context.Customers.FindAsync(id);

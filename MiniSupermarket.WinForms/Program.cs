@@ -6,7 +6,26 @@ namespace MiniSupermarket.WinForms
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new FormLogin());
+
+            // Vòng đời: Login -> MainShell. Đăng xuất quay lại Login; đóng MainShell thì thoát hẳn ứng dụng.
+            while (true)
+            {
+                using (var login = new FormLogin())
+                {
+                    if (login.ShowDialog() != DialogResult.OK)
+                    {
+                        break;
+                    }
+                }
+
+                using var shell = new FormMainShell();
+                Application.Run(shell);
+
+                if (!shell.IsLoggingOut)
+                {
+                    break;
+                }
+            }
         }
     }
 }

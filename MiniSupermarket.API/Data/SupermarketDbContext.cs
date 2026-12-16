@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Models;
 
 namespace MiniSupermarket.API.Data
@@ -101,21 +101,21 @@ namespace MiniSupermarket.API.Data
 
             // 4. Nạp sẵn 15 tài khoản người dùng mẫu (ID 1 -> 15)
             modelBuilder.Entity<User>().HasData(
-                new User { UserId = 1, Username = "admin", Password = "123456", FullName = "Quản trị viên hệ thống", Role = "Admin", IsActive = true },
-                new User { UserId = 2, Username = "cashier", Password = "123456", FullName = "Nhân viên Thu ngân 1", Role = "Cashier", IsActive = true },
-                new User { UserId = 3, Username = "cashier2", Password = "123456", FullName = "Nhân viên Thu ngân 2", Role = "Cashier", IsActive = true },
-                new User { UserId = 4, Username = "admin2", Password = "123456", FullName = "Quản trị viên Ca tối", Role = "Admin", IsActive = true },
-                new User { UserId = 5, Username = "cashier3", Password = "123456", FullName = "Nguyễn Thị Mai", Role = "Cashier", IsActive = true },
-                new User { UserId = 6, Username = "cashier4", Password = "123456", FullName = "Trần Văn Hùng", Role = "Cashier", IsActive = true },
-                new User { UserId = 7, Username = "cashier5", Password = "123456", FullName = "Lê Thị Hồng", Role = "Cashier", IsActive = true },
-                new User { UserId = 8, Username = "cashier6", Password = "123456", FullName = "Phạm Quốc Anh", Role = "Cashier", IsActive = true },
-                new User { UserId = 9, Username = "cashier7", Password = "123456", FullName = "Võ Thị Bích Ngọc", Role = "Cashier", IsActive = true },
-                new User { UserId = 10, Username = "cashier8", Password = "123456", FullName = "Hoàng Gia Khánh", Role = "Cashier", IsActive = true },
-                new User { UserId = 11, Username = "cashier9", Password = "123456", FullName = "Đặng Thùy Trang", Role = "Cashier", IsActive = true },
-                new User { UserId = 12, Username = "cashier10", Password = "123456", FullName = "Bùi Minh Đức", Role = "Cashier", IsActive = true },
-                new User { UserId = 13, Username = "cashier11", Password = "123456", FullName = "Ngô Thanh Hà", Role = "Cashier", IsActive = true },
-                new User { UserId = 14, Username = "cashier12", Password = "123456", FullName = "Lý Hoàng Long", Role = "Cashier", IsActive = true },
-                new User { UserId = 15, Username = "cashier13", Password = "123456", FullName = "Trương Kiều Oanh", Role = "Cashier", IsActive = true }
+                new User { UserId = 1, Username = "admin01", Password = "123456", FullName = "Nguyễn Quản Trị", Role = "Admin", IsActive = true },
+                new User { UserId = 2, Username = "admin02", Password = "123456", FullName = "Trần Giám Đốc", Role = "Admin", IsActive = true },
+                new User { UserId = 3, Username = "cashier01", Password = "123456", FullName = "Lê Thu Ngân", Role = "Cashier", IsActive = true },
+                new User { UserId = 4, Username = "cashier02", Password = "123456", FullName = "Phạm Bán Hàng", Role = "Cashier", IsActive = true },
+                new User { UserId = 5, Username = "cashier03", Password = "123456", FullName = "Hoàng Thu Ngân", Role = "Cashier", IsActive = true },
+                new User { UserId = 6, Username = "cashier04", Password = "123456", FullName = "Vũ Thị Quầy", Role = "Cashier", IsActive = true },
+                new User { UserId = 7, Username = "cashier05", Password = "123456", FullName = "Đỗ Bán Lẻ", Role = "Cashier", IsActive = true },
+                new User { UserId = 8, Username = "ware01", Password = "123456", FullName = "Ngô Quản Kho", Role = "Warehouse", IsActive = true },
+                new User { UserId = 9, Username = "ware02", Password = "123456", FullName = "Bùi Kiểm Kê", Role = "Warehouse", IsActive = true },
+                new User { UserId = 10, Username = "ware03", Password = "123456", FullName = "Dương Thủ Kho", Role = "Warehouse", IsActive = true },
+                new User { UserId = 11, Username = "ware04", Password = "123456", FullName = "Lý Nhập Hàng", Role = "Warehouse", IsActive = true },
+                new User { UserId = 12, Username = "admin_backup", Password = "123456", FullName = "Đặng Hỗ Trợ", Role = "Admin", IsActive = true },
+                new User { UserId = 13, Username = "cashier06", Password = "123456", FullName = "Hồ Ca Chiều", Role = "Cashier", IsActive = true },
+                new User { UserId = 14, Username = "ware05", Password = "123456", FullName = "Trương Vận Chuyển", Role = "Warehouse", IsActive = true },
+                new User { UserId = 15, Username = "supervisor", Password = "123456", FullName = "Mai Giám Sát", Role = "Admin", IsActive = true }
             );
 
             // 5. Nạp sẵn 15 hóa đơn mẫu (ngày cố định từ 2026-12-01 đến 2026-12-12)

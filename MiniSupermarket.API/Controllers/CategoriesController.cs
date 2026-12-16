@@ -59,6 +59,7 @@ namespace MiniSupermarket.API.Controllers
 
         // 4. CREATE: Thêm mới nhóm hàng vào SQL Server (POST /api/categories)
         [HttpPost]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Category newCat)
         {
             if (string.IsNullOrWhiteSpace(newCat.CategoryName))
@@ -74,6 +75,7 @@ namespace MiniSupermarket.API.Controllers
 
         // 5. UPDATE: Cập nhật thông tin nhóm hàng trong SQL Server (PUT /api/categories/{id})
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Update(int id, [FromBody] Category updateCat)
         {
             var cat = await _context.Categories.FindAsync(id);
@@ -91,13 +93,18 @@ namespace MiniSupermarket.API.Controllers
 
         // 6. DELETE: Chỉ tài khoản có Role = Admin mới được phép xóa nhóm hàng (DELETE /api/categories/{id})
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Delete(int id)
         {
             var cat = await _context.Categories.FindAsync(id);
             if (cat == null)
             {
                 return NotFound(new { message = "Không tìm thấy nhóm hàng cần xóa!" });
+            }
+
+            if (await _context.Products.AnyAsync(p => p.CategoryId == id))
+            {
+                return BadRequest(new { message = "Không thể xóa nhóm hàng vì vẫn còn sản phẩm thuộc nhóm này!" });
             }
 
             _context.Categories.Remove(cat);

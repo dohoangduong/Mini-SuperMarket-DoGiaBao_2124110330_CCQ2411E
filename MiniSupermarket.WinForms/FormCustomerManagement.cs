@@ -1,4 +1,4 @@
-using System.Net.Http;
+﻿using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -17,32 +17,12 @@ namespace MiniSupermarket.WinForms
         // Cấu hình HttpClient có gắn kèm Bearer Token từ SessionManager
         private HttpClient GetAuthenticatedClient()
         {
-            var client = new HttpClient(new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-            })
-            {
-                BaseAddress = new Uri("https://localhost:7123/api/")
-            };
-
-            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
-            {
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-            }
-
-            return client;
+            return ApiClientService.CreateClient();
         }
 
         // Phân quyền giao diện và tự động tải danh sách khách hàng khi mở Form
         private async void FormCustomerManagement_Load(object? sender, EventArgs e)
         {
-            if (SessionManager.CurrentRole != "Admin")
-            {
-                btnDelete.Enabled = false;
-                btnDelete.BackColor = Color.FromArgb(148, 163, 184);
-                btnDelete.Text = "Xóa (Chỉ Admin)";
-            }
-
             Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
             await LoadCustomersAsync();
         }
@@ -52,7 +32,7 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
-                using var client = GetAuthenticatedClient();
+                var client = GetAuthenticatedClient();
                 var customers = await client.GetFromJsonAsync<List<CustomerDto>>("customers");
                 dgvCustomers.DataSource = customers;
             }
@@ -100,7 +80,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                using var client = GetAuthenticatedClient();
+                var client = GetAuthenticatedClient();
                 var response = await client.PostAsJsonAsync("customers", newCustomer);
                 if (response.IsSuccessStatusCode)
                 {
@@ -148,7 +128,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                using var client = GetAuthenticatedClient();
+                var client = GetAuthenticatedClient();
                 var response = await client.PutAsJsonAsync($"customers/{id}", updateCustomer);
                 if (response.IsSuccessStatusCode)
                 {
@@ -186,7 +166,7 @@ namespace MiniSupermarket.WinForms
             {
                 try
                 {
-                    using var client = GetAuthenticatedClient();
+                    var client = GetAuthenticatedClient();
                     var response = await client.DeleteAsync($"customers/{id}");
                     if (response.IsSuccessStatusCode)
                     {
@@ -196,11 +176,11 @@ namespace MiniSupermarket.WinForms
                     }
                     else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
                     {
-                        MessageBox.Show("Bạn không có quyền xóa khách hàng! Chỉ Admin mới được phép.", "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show("Bạn không có quyền xóa khách hàng! Vai trò hiện tại không đủ quyền.", "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                     else
                     {
-                        MessageBox.Show("Xóa thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(await ApiClientService.ReadErrorAsync(response), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
                 catch (Exception ex)
@@ -222,7 +202,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                using var client = GetAuthenticatedClient();
+                var client = GetAuthenticatedClient();
                 var result = await client.GetFromJsonAsync<List<CustomerDto>>($"customers/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvCustomers.DataSource = result;
             }

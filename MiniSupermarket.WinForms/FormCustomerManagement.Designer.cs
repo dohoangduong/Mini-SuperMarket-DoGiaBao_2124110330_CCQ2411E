@@ -1,4 +1,4 @@
-namespace MiniSupermarket.WinForms
+﻿namespace MiniSupermarket.WinForms
 {
     partial class FormCustomerManagement
     {
@@ -319,6 +319,13 @@ namespace MiniSupermarket.WinForms
             Text = "Quản lý Khách hàng - Mini Supermarket";
             Load += FormCustomerManagement_Load;
 
+            grpInput.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            grpSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtCustomerName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtAddress.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            txtKeyword.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            btnSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            dgvCustomers.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             grpInput.ResumeLayout(false);
             grpInput.PerformLayout();
             grpSearch.ResumeLayout(false);

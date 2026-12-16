@@ -43,7 +43,14 @@ namespace MiniSupermarket.API.Controllers
             }
 
             var token = GenerateJwtToken(user.Username, user.Role);
-            return Ok(new { success = true, token, role = user.Role });
+            return Ok(new
+            {
+                success = true,
+                Token = token,
+                Username = user.Username,
+                FullName = user.FullName,
+                Role = user.Role
+            });
         }
 
         // Hàm phụ trợ: Sinh chuỗi JWT Token có chữ ký bảo mật HS256
