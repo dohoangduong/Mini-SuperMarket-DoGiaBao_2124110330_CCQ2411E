@@ -11,15 +11,35 @@ namespace MiniSupermarket.WinForms
 
         private void FormMain_Load(object? sender, EventArgs e)
         {
-            lblSubtitle.Text = $"Đang đăng nhập với quyền: {SessionManager.CurrentRole}";
-            Text = $"Mini Supermarket - Trang chủ ({SessionManager.CurrentRole})";
+            menuBar.ApplyRoleState();
 
             if (SessionManager.CurrentRole != "Admin")
             {
-                btnUserManagement.Enabled = false;
-                btnUserManagement.BackColor = Color.FromArgb(148, 163, 184);
-                btnUserManagement.Text = "Quản lý Người dùng (Chỉ Admin)";
+                UiTheme.ApplyDisabledStyle(btnUserManagement);
             }
+
+            ApplyLanguage();
+            AppLanguage.LanguageChanged += ApplyLanguage;
+            FormClosed += (_, _) => AppLanguage.LanguageChanged -= ApplyLanguage;
+            UiTheme.AttachDeniedCursor(this);
+        }
+
+        private void ApplyLanguage()
+        {
+            menuBar.RefreshLocalization();
+            string roleDisplay = AppLanguage.FormatRole(SessionManager.CurrentRole);
+            lblBrand.Text = AppLanguage.T("MINI SUPERMARKET", "SIÊU THỊ MINI");
+            lblSubtitle.Text = $"{AppLanguage.T("Role", "Vai trò")}: {roleDisplay}";
+            btnLogout.Text = AppLanguage.T("Sign Out", "Đăng xuất");
+            lblTitle.Text = AppLanguage.T("Home", "Trang chủ");
+            lblCardCategories.Text = AppLanguage.T("Categories", "Nhóm hàng hóa");
+            lblCardCustomers.Text = AppLanguage.T("Customers", "Khách hàng");
+            lblCardUsers.Text = AppLanguage.T("Users", "Nhân viên");
+            string openText = AppLanguage.T("Open", "Mở");
+            btnOpenCategories.Text = openText;
+            btnOpenCustomers.Text = openText;
+            btnUserManagement.Text = openText;
+            Text = $"{AppLanguage.T("Mini Supermarket - Home", "Siêu Thị Mini - Trang chủ")} ({roleDisplay})";
         }
 
         private void btnOpenCategories_Click(object? sender, EventArgs e)

@@ -33,15 +33,68 @@ namespace MiniSupermarket.WinForms
         // Phân quyền giao diện và tự động tải danh sách nhóm hàng khi mở Form
         private async void FormCategoryManagement_Load(object? sender, EventArgs e)
         {
+            menuBar.ApplyRoleState();
+
             if (SessionManager.CurrentRole != "Admin")
             {
-                btnDelete.Enabled = false;
-                btnDelete.BackColor = Color.FromArgb(148, 163, 184);
-                btnDelete.Text = "Xóa (Chỉ Admin)";
+                UiTheme.ApplyDisabledStyle(btnDelete);
             }
 
-            Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            ApplyLanguage();
+            AppLanguage.LanguageChanged += ApplyLanguage;
+            FormClosed += (_, _) => AppLanguage.LanguageChanged -= ApplyLanguage;
+            UiTheme.AttachDeniedCursor(this);
             await LoadDataAsync();
+        }
+
+        private void ApplyLanguage()
+        {
+            menuBar.RefreshLocalization();
+            string roleDisplay = AppLanguage.FormatRole(SessionManager.CurrentRole);
+            Text = AppLanguage.T("Categories - Mini Supermarket", "Nhóm hàng hóa - Siêu Thị Mini");
+            lblTitle.Text = AppLanguage.T("Categories", "Nhóm hàng hóa");
+            lblRoleBadge.Text = $"{AppLanguage.T("Role", "Vai trò")}: {roleDisplay}";
+            lblId.Text = AppLanguage.T("ID", "Mã");
+            lblCategoryName.Text = AppLanguage.T("Name", "Tên nhóm");
+            lblDescription.Text = AppLanguage.T("Description", "Mô tả");
+            btnAdd.Text = AppLanguage.T("Add", "Thêm");
+            btnUpdate.Text = AppLanguage.T("Update", "Sửa");
+            btnDelete.Text = AppLanguage.T("Delete", "Xóa");
+            btnLoad.Text = AppLanguage.T("Reset", "Làm mới");
+            lblKeyword.Text = AppLanguage.T("Search", "Tìm");
+            txtKeyword.PlaceholderText = AppLanguage.T("Search...", "Tìm kiếm...");
+            btnSearch.Text = AppLanguage.T("Search", "Tìm");
+            FormatGridColumns();
+        }
+
+        // Đặt tiêu đề cột theo ngôn ngữ đang chọn cho DataGridView
+        private void FormatGridColumns()
+        {
+            if (dgvCategories.Columns["CategoryId"] is DataGridViewColumn colId)
+            {
+                colId.HeaderText = AppLanguage.T("ID", "Mã");
+                colId.FillWeight = 14;
+            }
+            if (dgvCategories.Columns["CategoryName"] is DataGridViewColumn colName)
+            {
+                colName.HeaderText = AppLanguage.T("Category Name", "Tên nhóm hàng");
+                colName.FillWeight = 36;
+            }
+            if (dgvCategories.Columns["Description"] is DataGridViewColumn colDesc)
+            {
+                colDesc.HeaderText = AppLanguage.T("Description", "Mô tả");
+                colDesc.FillWeight = 50;
+            }
+        }
+
+        // Hỗ trợ nhấn Enter tại ô tìm kiếm
+        private void txtKeyword_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                btnSearch.PerformClick();
+            }
         }
 
         // Gọi API GET lấy danh sách nhóm hàng và đổ lên DataGridView
@@ -52,6 +105,7 @@ namespace MiniSupermarket.WinForms
                 using var client = GetAuthenticatedClient();
                 var categories = await client.GetFromJsonAsync<List<CategoryDto>>("categories");
                 dgvCategories.DataSource = categories;
+                FormatGridColumns();
             }
             catch (Exception ex)
             {
@@ -197,6 +251,7 @@ namespace MiniSupermarket.WinForms
                 using var client = GetAuthenticatedClient();
                 var result = await client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvCategories.DataSource = result;
+                FormatGridColumns();
             }
             catch (Exception ex)
             {

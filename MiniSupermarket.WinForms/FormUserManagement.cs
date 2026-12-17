@@ -10,8 +10,20 @@ namespace MiniSupermarket.WinForms
         public FormUserManagement()
         {
             InitializeComponent();
-            cboRole.SelectedItem = "Cashier";
+            BindRoles("Cashier");
             chkIsActive.Checked = true;
+        }
+
+        private void BindRoles(string selectedValue)
+        {
+            cboRole.DisplayMember = "Text";
+            cboRole.ValueMember = "Value";
+            cboRole.DataSource = AppLanguage.GetRoleOptions();
+            cboRole.SelectedValue = string.IsNullOrWhiteSpace(selectedValue) ? "Cashier" : selectedValue;
+            if (cboRole.SelectedIndex < 0 && cboRole.Items.Count > 0)
+            {
+                cboRole.SelectedIndex = 0;
+            }
         }
 
         // Cấu hình HttpClient có gắn kèm Bearer Token từ SessionManager
@@ -36,8 +48,79 @@ namespace MiniSupermarket.WinForms
         // Tự động tải danh sách người dùng khi mở Form
         private async void FormUserManagement_Load(object? sender, EventArgs e)
         {
-            Text = $"Quản lý Người dùng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            menuBar.ApplyRoleState();
+            ApplyLanguage();
+            AppLanguage.LanguageChanged += ApplyLanguage;
+            FormClosed += (_, _) => AppLanguage.LanguageChanged -= ApplyLanguage;
+            UiTheme.AttachDeniedCursor(this);
             await LoadUsersAsync();
+        }
+
+        private void ApplyLanguage()
+        {
+            menuBar.RefreshLocalization();
+            string roleDisplay = AppLanguage.FormatRole(SessionManager.CurrentRole);
+            Text = AppLanguage.T("Users - Mini Supermarket", "Nhân viên - Siêu Thị Mini");
+            lblTitle.Text = AppLanguage.T("Users", "Nhân viên");
+            lblRoleBadge.Text = $"{AppLanguage.T("Role", "Vai trò")}: {roleDisplay}";
+            lblUserId.Text = AppLanguage.T("ID", "Mã NV");
+            lblUsername.Text = AppLanguage.T("Username", "Tên đăng nhập");
+            lblRole.Text = AppLanguage.T("Role", "Vai trò");
+            lblFullName.Text = AppLanguage.T("Full Name", "Họ và tên");
+            chkIsActive.Text = AppLanguage.T("Active", "Đang hoạt động");
+            lblPassword.Text = AppLanguage.T("Password", "Mật khẩu");
+            txtPassword.PlaceholderText = AppLanguage.T("Password", "Mật khẩu");
+            btnAdd.Text = AppLanguage.T("Add", "Thêm");
+            btnUpdate.Text = AppLanguage.T("Update", "Sửa");
+            btnDelete.Text = AppLanguage.T("Delete", "Xóa");
+            btnLoad.Text = AppLanguage.T("Reset", "Làm mới");
+            lblKeyword.Text = AppLanguage.T("Search", "Tìm");
+            txtKeyword.PlaceholderText = AppLanguage.T("Search...", "Tìm kiếm...");
+            btnSearch.Text = AppLanguage.T("Search", "Tìm");
+
+            string currentRole = cboRole.SelectedValue?.ToString() ?? "Cashier";
+            BindRoles(currentRole);
+            FormatGridColumns();
+        }
+
+        // Đặt tiêu đề cột theo ngôn ngữ đang chọn cho DataGridView
+        private void FormatGridColumns()
+        {
+            if (dgvUsers.Columns["UserId"] is DataGridViewColumn colId)
+            {
+                colId.HeaderText = AppLanguage.T("ID", "Mã NV");
+                colId.FillWeight = 10;
+            }
+            if (dgvUsers.Columns["Username"] is DataGridViewColumn colUser)
+            {
+                colUser.HeaderText = AppLanguage.T("Username", "Tên đăng nhập");
+                colUser.FillWeight = 22;
+            }
+            if (dgvUsers.Columns["FullName"] is DataGridViewColumn colName)
+            {
+                colName.HeaderText = AppLanguage.T("Full Name", "Họ và tên");
+                colName.FillWeight = 34;
+            }
+            if (dgvUsers.Columns["Role"] is DataGridViewColumn colRole)
+            {
+                colRole.HeaderText = AppLanguage.T("Role", "Vai trò");
+                colRole.FillWeight = 17;
+            }
+            if (dgvUsers.Columns["IsActive"] is DataGridViewColumn colActive)
+            {
+                colActive.HeaderText = AppLanguage.T("Active", "Đang hoạt động");
+                colActive.FillWeight = 17;
+            }
+        }
+
+        // Hỗ trợ nhấn Enter tại ô tìm kiếm
+        private void txtKeyword_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                btnSearch.PerformClick();
+            }
         }
 
         // Gọi API GET lấy danh sách người dùng đổ lên DataGridView
@@ -48,6 +131,7 @@ namespace MiniSupermarket.WinForms
                 using var client = GetAuthenticatedClient();
                 var users = await client.GetFromJsonAsync<List<UserDto>>("users");
                 dgvUsers.DataSource = users;
+                FormatGridColumns();
             }
             catch (Exception ex)
             {
@@ -72,7 +156,11 @@ namespace MiniSupermarket.WinForms
                 txtFullName.Text = row.Cells["FullName"]?.Value?.ToString() ?? string.Empty;
 
                 string role = row.Cells["Role"]?.Value?.ToString() ?? "Cashier";
-                cboRole.SelectedItem = cboRole.Items.Contains(role) ? role : "Cashier";
+                cboRole.SelectedValue = role;
+                if (cboRole.SelectedIndex < 0 && cboRole.Items.Count > 0)
+                {
+                    cboRole.SelectedIndex = 0;
+                }
 
                 if (bool.TryParse(row.Cells["IsActive"]?.Value?.ToString(), out bool isActive))
                 {
@@ -103,7 +191,7 @@ namespace MiniSupermarket.WinForms
                 Username = txtUsername.Text.Trim(),
                 Password = txtPassword.Text,
                 FullName = txtFullName.Text.Trim(),
-                Role = string.IsNullOrWhiteSpace(cboRole.Text) ? "Cashier" : cboRole.Text,
+                Role = cboRole.SelectedValue?.ToString() ?? "Cashier",
                 IsActive = chkIsActive.Checked
             };
 
@@ -145,7 +233,7 @@ namespace MiniSupermarket.WinForms
             var updateDto = new
             {
                 FullName = txtFullName.Text.Trim(),
-                Role = string.IsNullOrWhiteSpace(cboRole.Text) ? "Cashier" : cboRole.Text,
+                Role = cboRole.SelectedValue?.ToString() ?? "Cashier",
                 IsActive = chkIsActive.Checked,
                 Password = string.IsNullOrWhiteSpace(txtPassword.Text) ? null : txtPassword.Text
             };
@@ -230,6 +318,7 @@ namespace MiniSupermarket.WinForms
                 using var client = GetAuthenticatedClient();
                 var result = await client.GetFromJsonAsync<List<UserDto>>($"users/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvUsers.DataSource = result;
+                FormatGridColumns();
             }
             catch (Exception ex)
             {
@@ -285,7 +374,7 @@ namespace MiniSupermarket.WinForms
             txtUsername.Text = string.Empty;
             txtPassword.Text = string.Empty;
             txtFullName.Text = string.Empty;
-            cboRole.SelectedItem = "Cashier";
+            cboRole.SelectedValue = "Cashier";
             chkIsActive.Checked = true;
         }
     }

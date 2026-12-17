@@ -5,6 +5,23 @@ namespace MiniSupermarket.WinForms
         public FormLogin()
         {
             InitializeComponent();
+            ApplyLanguage();
+            AppLanguage.LanguageChanged += ApplyLanguage;
+            FormClosed += (_, _) => AppLanguage.LanguageChanged -= ApplyLanguage;
+            UiTheme.AttachDeniedCursor(this);
+        }
+
+        private void ApplyLanguage()
+        {
+            menuBar.RefreshLocalization();
+            Text = AppLanguage.T("Sign In - Mini Supermarket", "Đăng nhập - Siêu Thị Mini");
+            lblBrandName.Text = AppLanguage.T("MINI SUPERMARKET", "SIÊU THỊ MINI");
+            lblTitle.Text = AppLanguage.T("Sign In", "Đăng nhập");
+            lblUser.Text = AppLanguage.T("Username", "Tên đăng nhập");
+            txtUser.PlaceholderText = AppLanguage.T("Username", "Tên đăng nhập");
+            lblPass.Text = AppLanguage.T("Password", "Mật khẩu");
+            txtPass.PlaceholderText = AppLanguage.T("Password", "Mật khẩu");
+            btnLogin.Text = AppLanguage.T("Sign In", "Đăng nhập");
         }
 
         // Sự kiện khi người dùng bấm nút Đăng nhập hệ thống
@@ -24,7 +41,7 @@ namespace MiniSupermarket.WinForms
                 bool success = await ApiClientService.LoginAsync(username, password);
                 if (success)
                 {
-                    MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show($"Đăng nhập thành công với vai trò: {UiTheme.FormatRoleDisplay(SessionManager.CurrentRole)}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     Hide();
                     using var mainForm = new FormMain();

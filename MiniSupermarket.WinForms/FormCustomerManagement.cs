@@ -11,7 +11,19 @@ namespace MiniSupermarket.WinForms
         {
             InitializeComponent();
             txtRewardPoints.Text = "0";
-            cboMembershipRank.SelectedIndex = 0;
+            BindMembershipRanks("Chuẩn");
+        }
+
+        private void BindMembershipRanks(string selectedValue)
+        {
+            cboMembershipRank.DisplayMember = "Text";
+            cboMembershipRank.ValueMember = "Value";
+            cboMembershipRank.DataSource = AppLanguage.GetMembershipRankOptions();
+            cboMembershipRank.SelectedValue = string.IsNullOrWhiteSpace(selectedValue) ? "Chuẩn" : selectedValue;
+            if (cboMembershipRank.SelectedIndex < 0 && cboMembershipRank.Items.Count > 0)
+            {
+                cboMembershipRank.SelectedIndex = 0;
+            }
         }
 
         // Cấu hình HttpClient có gắn kèm Bearer Token từ SessionManager
@@ -36,15 +48,91 @@ namespace MiniSupermarket.WinForms
         // Phân quyền giao diện và tự động tải danh sách khách hàng khi mở Form
         private async void FormCustomerManagement_Load(object? sender, EventArgs e)
         {
+            menuBar.ApplyRoleState();
+
             if (SessionManager.CurrentRole != "Admin")
             {
-                btnDelete.Enabled = false;
-                btnDelete.BackColor = Color.FromArgb(148, 163, 184);
-                btnDelete.Text = "Xóa (Chỉ Admin)";
+                UiTheme.ApplyDisabledStyle(btnDelete);
             }
 
-            Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            ApplyLanguage();
+            AppLanguage.LanguageChanged += ApplyLanguage;
+            FormClosed += (_, _) => AppLanguage.LanguageChanged -= ApplyLanguage;
+            UiTheme.AttachDeniedCursor(this);
             await LoadCustomersAsync();
+        }
+
+        private void ApplyLanguage()
+        {
+            menuBar.RefreshLocalization();
+            string roleDisplay = AppLanguage.FormatRole(SessionManager.CurrentRole);
+            Text = AppLanguage.T("Customers - Mini Supermarket", "Khách hàng - Siêu Thị Mini");
+            lblTitle.Text = AppLanguage.T("Customers", "Khách hàng");
+            lblRoleBadge.Text = $"{AppLanguage.T("Role", "Vai trò")}: {roleDisplay}";
+            lblCustomerId.Text = AppLanguage.T("ID", "Mã KH");
+            lblCustomerName.Text = AppLanguage.T("Name", "Tên khách hàng");
+            lblPhoneNumber.Text = AppLanguage.T("Phone", "Số điện thoại");
+            lblRewardPoints.Text = AppLanguage.T("Points", "Điểm");
+            lblMembershipRank.Text = AppLanguage.T("Tier", "Hạng thẻ");
+            lblAddress.Text = AppLanguage.T("Address", "Địa chỉ");
+            btnAdd.Text = AppLanguage.T("Add", "Thêm");
+            btnUpdate.Text = AppLanguage.T("Update", "Sửa");
+            btnDelete.Text = AppLanguage.T("Delete", "Xóa");
+            btnLoad.Text = AppLanguage.T("Reset", "Làm mới");
+            lblKeyword.Text = AppLanguage.T("Search", "Tìm");
+            txtKeyword.PlaceholderText = AppLanguage.T("Search...", "Tìm kiếm...");
+            btnSearch.Text = AppLanguage.T("Search", "Tìm");
+
+            string currentRank = cboMembershipRank.SelectedValue?.ToString() ?? "Chuẩn";
+            BindMembershipRanks(currentRank);
+            FormatGridColumns();
+        }
+
+        // Đặt tiêu đề cột theo ngôn ngữ đang chọn cho DataGridView
+        private void FormatGridColumns()
+        {
+            if (dgvCustomers.Columns["CustomerId"] is DataGridViewColumn colId)
+            {
+                colId.HeaderText = AppLanguage.T("ID", "Mã KH");
+                colId.FillWeight = 9;
+            }
+            if (dgvCustomers.Columns["CustomerName"] is DataGridViewColumn colName)
+            {
+                colName.HeaderText = AppLanguage.T("Customer Name", "Tên khách hàng");
+                colName.FillWeight = 22;
+            }
+            if (dgvCustomers.Columns["PhoneNumber"] is DataGridViewColumn colPhone)
+            {
+                colPhone.HeaderText = AppLanguage.T("Phone", "Số điện thoại");
+                colPhone.FillWeight = 16;
+            }
+            if (dgvCustomers.Columns["Address"] is DataGridViewColumn colAddr)
+            {
+                colAddr.HeaderText = AppLanguage.T("Address", "Địa chỉ");
+                colAddr.FillWeight = 27;
+            }
+            if (dgvCustomers.Columns["RewardPoints"] is DataGridViewColumn colPoints)
+            {
+                colPoints.HeaderText = AppLanguage.T("Points", "Điểm");
+                colPoints.FillWeight = 13;
+                colPoints.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                colPoints.DefaultCellStyle.Format = "N0";
+            }
+            if (dgvCustomers.Columns["MembershipRank"] is DataGridViewColumn colRank)
+            {
+                colRank.HeaderText = AppLanguage.T("Tier", "Hạng thẻ");
+                colRank.FillWeight = 13;
+            }
+        }
+
+        // Hỗ trợ nhấn Enter tại ô tìm kiếm
+        private void txtKeyword_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                btnSearch.PerformClick();
+            }
         }
 
         // Gọi API GET lấy danh sách khách hàng đổ lên DataGridView
@@ -55,6 +143,7 @@ namespace MiniSupermarket.WinForms
                 using var client = GetAuthenticatedClient();
                 var customers = await client.GetFromJsonAsync<List<CustomerDto>>("customers");
                 dgvCustomers.DataSource = customers;
+                FormatGridColumns();
             }
             catch (Exception ex)
             {
@@ -81,7 +170,11 @@ namespace MiniSupermarket.WinForms
                 txtRewardPoints.Text = row.Cells["RewardPoints"]?.Value?.ToString() ?? "0";
 
                 string rank = row.Cells["MembershipRank"]?.Value?.ToString() ?? "Chuẩn";
-                cboMembershipRank.SelectedItem = cboMembershipRank.Items.Contains(rank) ? rank : "Chuẩn";
+                cboMembershipRank.SelectedValue = rank;
+                if (cboMembershipRank.SelectedIndex < 0 && cboMembershipRank.Items.Count > 0)
+                {
+                    cboMembershipRank.SelectedIndex = 0;
+                }
             }
         }
 
@@ -95,7 +188,7 @@ namespace MiniSupermarket.WinForms
                 PhoneNumber = txtPhoneNumber.Text.Trim(),
                 Address = txtAddress.Text.Trim(),
                 RewardPoints = points,
-                MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
+                MembershipRank = cboMembershipRank.SelectedValue?.ToString() ?? "Chuẩn"
             };
 
             try
@@ -143,7 +236,7 @@ namespace MiniSupermarket.WinForms
                 PhoneNumber = txtPhoneNumber.Text.Trim(),
                 Address = txtAddress.Text.Trim(),
                 RewardPoints = points,
-                MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
+                MembershipRank = cboMembershipRank.SelectedValue?.ToString() ?? "Chuẩn"
             };
 
             try
@@ -225,6 +318,7 @@ namespace MiniSupermarket.WinForms
                 using var client = GetAuthenticatedClient();
                 var result = await client.GetFromJsonAsync<List<CustomerDto>>($"customers/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvCustomers.DataSource = result;
+                FormatGridColumns();
             }
             catch (Exception ex)
             {
@@ -281,7 +375,7 @@ namespace MiniSupermarket.WinForms
             txtPhoneNumber.Text = string.Empty;
             txtAddress.Text = string.Empty;
             txtRewardPoints.Text = "0";
-            cboMembershipRank.SelectedIndex = 0;
+            cboMembershipRank.SelectedValue = "Chuẩn";
         }
     }
 
