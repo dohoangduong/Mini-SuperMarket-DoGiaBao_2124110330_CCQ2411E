@@ -214,9 +214,8 @@ namespace MiniSupermarket.WinForms
 
         private void btnReports_Click(object? sender, EventArgs e)
         {
-            bool allowed = string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase)
-                        || string.Equals(SessionManager.CurrentRole, "Cashier", StringComparison.OrdinalIgnoreCase);
-            if (btnReports.IsDenied || !allowed)
+            string role = (SessionManager.CurrentRole ?? string.Empty).Trim().ToUpperInvariant();
+            if (btnReports.IsDenied || (role != "ADMIN" && role != "CASHIER"))
             {
                 MessageBox.Show(AppLanguage.T("err.denied"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;

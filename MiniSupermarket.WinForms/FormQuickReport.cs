@@ -116,7 +116,8 @@ namespace MiniSupermarket.WinForms
 
         private async Task RunReportAsync()
         {
-            if (!string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase))
+            string role = (SessionManager.CurrentRole ?? string.Empty).Trim().ToUpperInvariant();
+            if (role != "ADMIN" && role != "CASHIER")
             {
                 MessageBox.Show(AppLanguage.T("err.denied"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
