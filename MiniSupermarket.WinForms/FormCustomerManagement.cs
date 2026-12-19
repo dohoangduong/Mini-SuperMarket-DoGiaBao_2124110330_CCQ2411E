@@ -21,15 +21,17 @@ namespace MiniSupermarket.WinForms
         private async void FormCustomerManagement_Load(object? sender, EventArgs e)
         {
             dgvCustomers.Columns.Clear();
-            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "CustomerId", DataPropertyName = "CustomerId", HeaderText = AppLanguage.T("cust.id"), FillWeight = 10 });
-            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "CustomerName", DataPropertyName = "CustomerName", HeaderText = AppLanguage.T("cust.name"), FillWeight = 26 });
+            dgvCustomers.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+            dgvCustomers.ColumnHeadersHeight = 42;
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "CustomerId", DataPropertyName = "CustomerId", HeaderText = AppLanguage.T("cust.id"), FillWeight = 7 });
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "CustomerName", DataPropertyName = "CustomerName", HeaderText = AppLanguage.T("cust.name"), FillWeight = 23 });
             dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "PhoneNumber", DataPropertyName = "PhoneNumber", HeaderText = AppLanguage.T("cust.phone"), FillWeight = 16 });
-            var colPoints = new DataGridViewTextBoxColumn { Name = "RewardPoints", DataPropertyName = "RewardPoints", HeaderText = AppLanguage.T("cust.points"), FillWeight = 12 };
+            var colPoints = new DataGridViewTextBoxColumn { Name = "RewardPoints", DataPropertyName = "RewardPoints", HeaderText = AppLanguage.T("cust.points"), FillWeight = 9 };
             colPoints.DefaultCellStyle.Format = "N0";
             colPoints.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             dgvCustomers.Columns.Add(colPoints);
-            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "MembershipRank", DataPropertyName = "MembershipRank", HeaderText = AppLanguage.T("cust.rank"), FillWeight = 14 });
-            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "Address", DataPropertyName = "Address", HeaderText = AppLanguage.T("cust.address"), FillWeight = 22 });
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "MembershipRank", DataPropertyName = "MembershipRank", HeaderText = AppLanguage.T("cust.rank"), FillWeight = 12 });
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "Address", DataPropertyName = "Address", HeaderText = AppLanguage.T("cust.address"), FillWeight = 33 });
 
             bool isAdmin = string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase);
             btnDelete.IsDenied = !isAdmin;

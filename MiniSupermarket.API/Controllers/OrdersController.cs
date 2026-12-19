@@ -164,11 +164,34 @@ namespace MiniSupermarket.API.Controllers
                 .OrderByDescending(x => x.Qty)
                 .FirstOrDefaultAsync();
 
+            var orderList = await orders
+                .OrderByDescending(o => o.OrderDate)
+                .ThenByDescending(o => o.OrderId)
+                .Select(o => new
+                {
+                    OrderId = o.OrderId,
+                    OrderDate = o.OrderDate,
+                    CashierName = o.User != null ? o.User.FullName : "Nhân viên",
+                    CustomerName = o.Customer != null ? o.Customer.CustomerName : "Khách vãng lai",
+                    ItemCount = o.OrderDetails!.Sum(od => od.Quantity),
+                    TotalAmount = o.TotalAmount,
+                    Status = o.Status,
+                    Items = o.OrderDetails!.Select(od => new
+                    {
+                        ProductName = od.Product != null ? od.Product.ProductName : "Sản phẩm",
+                        Quantity = od.Quantity,
+                        UnitPrice = od.UnitPrice,
+                        LineTotal = od.Quantity * od.UnitPrice
+                    }).ToList()
+                })
+                .ToListAsync();
+
             return Ok(new
             {
                 TotalOrders = totalOrders,
                 TotalRevenue = totalRevenue,
-                BestSeller = best == null ? "Không có" : $"{best.Name} ({best.Qty})"
+                BestSeller = best == null ? "Không có" : $"{best.Name} ({best.Qty})",
+                Orders = orderList
             });
         }
     }

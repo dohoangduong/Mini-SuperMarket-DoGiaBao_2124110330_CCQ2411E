@@ -1,12 +1,10 @@
-using System.Text.Json;
+using System.Net.Http.Json;
 
 namespace MiniSupermarket.WinForms
 {
     public partial class FormQuickReport : Form, ILocalizableForm
     {
-        private int _lastOrders;
-        private decimal _lastRevenue;
-        private string _lastBest = string.Empty;
+        private List<QuickReportOrderDto> _orders = new();
 
         public FormQuickReport()
         {
@@ -15,8 +13,48 @@ namespace MiniSupermarket.WinForms
 
         private async void FormQuickReport_Load(object? sender, EventArgs e)
         {
+            SetupColumns();
             ApplyLanguage();
             await RunReportAsync();
+        }
+
+        private void SetupColumns()
+        {
+            dgvOrders.Columns.Clear();
+            AddCol(dgvOrders, "OrderId", AppLanguage.T("rep.col_order_id"), 10, DataGridViewContentAlignment.MiddleCenter);
+            AddCol(dgvOrders, "TimeDisplay", AppLanguage.T("rep.col_time"), 10, DataGridViewContentAlignment.MiddleCenter);
+            AddCol(dgvOrders, "CashierName", AppLanguage.T("rep.col_cashier"), 18);
+            AddCol(dgvOrders, "CustomerName", AppLanguage.T("rep.col_customer"), 20);
+            AddCol(dgvOrders, "ItemCount", AppLanguage.T("rep.col_items"), 10, DataGridViewContentAlignment.MiddleRight, "N0");
+            AddCol(dgvOrders, "TotalAmount", AppLanguage.T("rep.col_total"), 16, DataGridViewContentAlignment.MiddleRight, "N0");
+            AddCol(dgvOrders, "Status", AppLanguage.T("rep.col_status"), 16, DataGridViewContentAlignment.MiddleCenter);
+
+            dgvOrderItems.Columns.Clear();
+            AddCol(dgvOrderItems, "ProductName", AppLanguage.T("rep.col_product"), 44);
+            AddCol(dgvOrderItems, "Quantity", AppLanguage.T("rep.col_qty"), 12, DataGridViewContentAlignment.MiddleRight, "N0");
+            AddCol(dgvOrderItems, "UnitPrice", AppLanguage.T("rep.col_price"), 21, DataGridViewContentAlignment.MiddleRight, "N0");
+            AddCol(dgvOrderItems, "LineTotal", AppLanguage.T("rep.col_line_total"), 23, DataGridViewContentAlignment.MiddleRight, "N0");
+        }
+
+        private static void AddCol(
+            DataGridView grid,
+            string prop,
+            string header,
+            float weight,
+            DataGridViewContentAlignment align = DataGridViewContentAlignment.MiddleLeft,
+            string? format = null)
+        {
+            var col = new DataGridViewTextBoxColumn
+            {
+                Name = prop,
+                DataPropertyName = prop,
+                HeaderText = header,
+                FillWeight = weight,
+                ReadOnly = true
+            };
+            col.DefaultCellStyle.Alignment = align;
+            if (format != null) col.DefaultCellStyle.Format = format;
+            grid.Columns.Add(col);
         }
 
         public void ApplyLanguage()
@@ -36,20 +74,30 @@ namespace MiniSupermarket.WinForms
             lblBestHeading.Text = AppLanguage.T("rep.best_seller");
             lblBestSub.Text = AppLanguage.T("rep.best_seller_sub");
 
-            lblSummaryTitle.Text = AppLanguage.T("rep.summary_title");
-            lblSumDateKey.Text = AppLanguage.T("rep.sum_date");
-            lblSumStatusKey.Text = AppLanguage.T("rep.sum_status");
-            lblSumOrdersKey.Text = AppLanguage.T("rep.sum_orders");
-            lblSumAvgKey.Text = AppLanguage.T("rep.sum_avg");
-            lblSumBestKey.Text = AppLanguage.T("rep.sum_best");
+            lblOrderListTitle.Text = AppLanguage.T("rep.orders_title");
+            lblOrderListHint.Text = AppLanguage.T("rep.orders_hint");
+            lblOrderDetailTitle.Text = AppLanguage.T("rep.detail_title");
 
-            lblGuideTitle.Text = AppLanguage.T("rep.guide_title");
-            lblGuide1.Text = "•  " + AppLanguage.T("rep.guide_1");
-            lblGuide2.Text = "•  " + AppLanguage.T("rep.guide_2");
-            lblGuide3.Text = "•  " + AppLanguage.T("rep.guide_3");
-            lblGuide4.Text = "•  " + AppLanguage.T("rep.guide_4");
+            if (dgvOrders.Columns.Count > 0)
+            {
+                dgvOrders.Columns["OrderId"]!.HeaderText = AppLanguage.T("rep.col_order_id");
+                dgvOrders.Columns["TimeDisplay"]!.HeaderText = AppLanguage.T("rep.col_time");
+                dgvOrders.Columns["CashierName"]!.HeaderText = AppLanguage.T("rep.col_cashier");
+                dgvOrders.Columns["CustomerName"]!.HeaderText = AppLanguage.T("rep.col_customer");
+                dgvOrders.Columns["ItemCount"]!.HeaderText = AppLanguage.T("rep.col_items");
+                dgvOrders.Columns["TotalAmount"]!.HeaderText = AppLanguage.T("rep.col_total");
+                dgvOrders.Columns["Status"]!.HeaderText = AppLanguage.T("rep.col_status");
+            }
 
-            RenderSummary();
+            if (dgvOrderItems.Columns.Count > 0)
+            {
+                dgvOrderItems.Columns["ProductName"]!.HeaderText = AppLanguage.T("rep.col_product");
+                dgvOrderItems.Columns["Quantity"]!.HeaderText = AppLanguage.T("rep.col_qty");
+                dgvOrderItems.Columns["UnitPrice"]!.HeaderText = AppLanguage.T("rep.col_price");
+                dgvOrderItems.Columns["LineTotal"]!.HeaderText = AppLanguage.T("rep.col_line_total");
+            }
+
+            UpdateSelectedOrderDetail();
         }
 
         private async void btnToday_Click(object? sender, EventArgs e)
@@ -85,21 +133,21 @@ namespace MiniSupermarket.WinForms
                     return;
                 }
 
-                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-                int orders = 0;
-                decimal revenue = 0;
-                string best = string.Empty;
-                foreach (var p in doc.RootElement.EnumerateObject())
-                {
-                    if (p.Name.Equals("totalOrders", StringComparison.OrdinalIgnoreCase)) orders = p.Value.GetInt32();
-                    else if (p.Name.Equals("totalRevenue", StringComparison.OrdinalIgnoreCase)) revenue = p.Value.GetDecimal();
-                    else if (p.Name.Equals("bestSeller", StringComparison.OrdinalIgnoreCase)) best = p.Value.GetString() ?? string.Empty;
-                }
+                var report = await response.Content.ReadFromJsonAsync<QuickReportResponseDto>();
+                if (report == null) return;
 
-                _lastOrders = orders;
-                _lastRevenue = revenue;
-                _lastBest = best;
-                RenderSummary();
+                string cur = AppLanguage.T("common.currency");
+                lblTotalOrders.Text = report.TotalOrders.ToString("N0");
+                lblTotalRevenue.Text = $"{report.TotalRevenue:N0} {cur}";
+                lblBestSeller.Text = string.IsNullOrWhiteSpace(report.BestSeller) ? AppLanguage.T("common.none") : report.BestSeller;
+
+                _orders = report.Orders ?? new();
+                dgvOrders.DataSource = _orders;
+                if (_orders.Count > 0)
+                {
+                    dgvOrders.Rows[0].Selected = true;
+                }
+                UpdateSelectedOrderDetail();
             }
             catch
             {
@@ -111,22 +159,49 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        private void RenderSummary()
+        private void dgvOrders_SelectionChanged(object? sender, EventArgs e) => UpdateSelectedOrderDetail();
+
+        private void UpdateSelectedOrderDetail()
         {
-            string cur = AppLanguage.T("common.currency");
-            string bestDisplay = string.IsNullOrWhiteSpace(_lastBest) ? AppLanguage.T("common.none") : _lastBest;
-            decimal avg = _lastOrders > 0 ? Math.Round(_lastRevenue / _lastOrders, 0) : 0m;
-
-            lblTotalOrders.Text = _lastOrders.ToString("N0");
-            lblTotalRevenue.Text = $"{_lastRevenue:N0} {cur}";
-            lblBestSeller.Text = bestDisplay;
-
-            lblSumDateVal.Text = dtpReportDate.Value.ToString("dd/MM/yyyy");
-            lblSumStatusVal.Text = _lastOrders > 0 ? AppLanguage.T("rep.sum_status_ok") : AppLanguage.T("rep.sum_status_empty");
-            lblSumStatusVal.ForeColor = _lastOrders > 0 ? UiTheme.SuccessText : UiTheme.TextSecondary;
-            lblSumOrdersVal.Text = $"{_lastOrders:N0} {AppLanguage.T("rep.orders_unit")}";
-            lblSumAvgVal.Text = $"{avg:N0} {cur}";
-            lblSumBestVal.Text = bestDisplay;
+            if (dgvOrders.CurrentRow?.DataBoundItem is QuickReportOrderDto order)
+            {
+                lblOrderDetailSub.Text = string.Format(AppLanguage.T("rep.detail_selected"), order.OrderId, order.ItemCount);
+                dgvOrderItems.DataSource = order.Items ?? new();
+            }
+            else
+            {
+                lblOrderDetailSub.Text = AppLanguage.T("rep.detail_empty");
+                dgvOrderItems.DataSource = new List<QuickReportItemDto>();
+            }
         }
+    }
+
+    public class QuickReportResponseDto
+    {
+        public int TotalOrders { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public string BestSeller { get; set; } = string.Empty;
+        public List<QuickReportOrderDto> Orders { get; set; } = new();
+    }
+
+    public class QuickReportOrderDto
+    {
+        public int OrderId { get; set; }
+        public DateTime OrderDate { get; set; }
+        public string TimeDisplay => OrderDate.ToString("HH:mm");
+        public string CashierName { get; set; } = string.Empty;
+        public string CustomerName { get; set; } = string.Empty;
+        public int ItemCount { get; set; }
+        public decimal TotalAmount { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public List<QuickReportItemDto> Items { get; set; } = new();
+    }
+
+    public class QuickReportItemDto
+    {
+        public string ProductName { get; set; } = string.Empty;
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public decimal LineTotal { get; set; }
     }
 }
