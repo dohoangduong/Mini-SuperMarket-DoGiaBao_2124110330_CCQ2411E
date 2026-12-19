@@ -57,10 +57,6 @@ namespace MiniSupermarket.WinForms
                 dgvCatalog.Columns["ProductName"]!.HeaderText = AppLanguage.T("sales.col_name");
                 dgvCatalog.Columns["Price"]!.HeaderText = AppLanguage.T("sales.col_price");
                 dgvCatalog.Columns["StockQuantity"]!.HeaderText = AppLanguage.T("sales.col_stock");
-                if (dgvCatalog.Columns["AddAction"] is DataGridViewButtonColumn addCol)
-                {
-                    addCol.Text = AppLanguage.T("sales.add_btn");
-                }
             }
 
             if (dgvCart.Columns.Count > 0)
@@ -77,28 +73,10 @@ namespace MiniSupermarket.WinForms
         private void SetupCatalogColumns()
         {
             dgvCatalog.Columns.Clear();
-            AddColumn(dgvCatalog, "Barcode", AppLanguage.T("sales.col_barcode"), 20, true);
-            AddColumn(dgvCatalog, "ProductName", AppLanguage.T("sales.col_name"), 40, true);
-            AddColumn(dgvCatalog, "Price", AppLanguage.T("sales.col_price"), 16, true, "N0");
-            AddColumn(dgvCatalog, "StockQuantity", AppLanguage.T("sales.col_stock"), 10, true, "N0");
-
-            var btnAddCol = new DataGridViewButtonColumn
-            {
-                Name = "AddAction",
-                HeaderText = "",
-                Text = AppLanguage.T("sales.add_btn"),
-                UseColumnTextForButtonValue = true,
-                FlatStyle = FlatStyle.Flat,
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
-                Width = 86
-            };
-            btnAddCol.DefaultCellStyle.BackColor = UiTheme.Accent;
-            btnAddCol.DefaultCellStyle.ForeColor = Color.White;
-            btnAddCol.DefaultCellStyle.SelectionBackColor = UiTheme.AccentHover;
-            btnAddCol.DefaultCellStyle.SelectionForeColor = Color.White;
-            btnAddCol.DefaultCellStyle.Font = UiTheme.FontButton;
-            btnAddCol.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dgvCatalog.Columns.Add(btnAddCol);
+            AddColumn(dgvCatalog, "Barcode", AppLanguage.T("sales.col_barcode"), 24, true);
+            AddColumn(dgvCatalog, "ProductName", AppLanguage.T("sales.col_name"), 44, true);
+            AddColumn(dgvCatalog, "Price", AppLanguage.T("sales.col_price"), 18, true, "N0");
+            AddColumn(dgvCatalog, "StockQuantity", AppLanguage.T("sales.col_stock"), 14, true, "N0");
         }
 
         private void SetupCartColumns()
@@ -213,15 +191,6 @@ namespace MiniSupermarket.WinForms
         {
             if (e.RowIndex < 0 || e.RowIndex >= _catalog.Count) return;
             AddToCart(_catalog[e.RowIndex]);
-        }
-
-        private void dgvCatalog_CellContentClick(object? sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex < 0 || e.RowIndex >= _catalog.Count) return;
-            if (dgvCatalog.Columns[e.ColumnIndex].Name == "AddAction")
-            {
-                AddToCart(_catalog[e.RowIndex]);
-            }
         }
 
         private void dgvCart_CellContentClick(object? sender, DataGridViewCellEventArgs e)

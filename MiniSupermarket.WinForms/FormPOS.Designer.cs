@@ -162,7 +162,6 @@ namespace MiniSupermarket.WinForms
             dgvCatalog.Dock = DockStyle.Fill;
             dgvCatalog.Margin = new Padding(0, 8, 0, 0);
             dgvCatalog.CellDoubleClick += dgvCatalog_CellDoubleClick;
-            dgvCatalog.CellContentClick += dgvCatalog_CellContentClick;
             tlpCatalog.Controls.Add(dgvCatalog, 0, 2);
 
             pnlCatalogCard.Controls.Add(tlpCatalog);

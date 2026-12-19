@@ -147,7 +147,7 @@ namespace MiniSupermarket.WinForms
                 subFont,
                 new Rectangle(textX, y + halfH + 1, textWidth, halfH),
                 subColor,
-                TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
 
         public static void EnableDoubleBuffering(Control control)
