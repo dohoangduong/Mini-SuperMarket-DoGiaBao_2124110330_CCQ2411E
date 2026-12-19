@@ -105,7 +105,7 @@ namespace MiniSupermarket.WinForms
             btnProduct.IsDenied = !(admin || warehouse);
             btnCategory.IsDenied = !(admin || warehouse);
             btnUserManage.IsDenied = !admin;
-            btnReports.IsDenied = !admin;
+            btnReports.IsDenied = !(admin || cashier);
         }
 
         private void OpenDefaultScreenByRole(string role)
@@ -214,7 +214,9 @@ namespace MiniSupermarket.WinForms
 
         private void btnReports_Click(object? sender, EventArgs e)
         {
-            if (btnReports.IsDenied || !string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase))
+            bool allowed = string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(SessionManager.CurrentRole, "Cashier", StringComparison.OrdinalIgnoreCase);
+            if (btnReports.IsDenied || !allowed)
             {
                 MessageBox.Show(AppLanguage.T("err.denied"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;

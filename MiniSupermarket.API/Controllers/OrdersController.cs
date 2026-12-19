@@ -136,7 +136,7 @@ namespace MiniSupermarket.API.Controllers
 
         // GET /api/orders/quick-report?date=yyyy-MM-dd
         [HttpGet("quick-report")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Cashier")]
         public async Task<IActionResult> QuickReport([FromQuery] string? date)
         {
             DateTime day;
