@@ -1,37 +1,59 @@
-﻿using System.Net.Http;
-using System.Net.Http.Headers;
+using System.Net.Http;
 using System.Net.Http.Json;
 
 namespace MiniSupermarket.WinForms
 {
-    public partial class FormCategoryManagement : Form
+    public partial class FormCategoryManagement : Form, ILocalizableForm
     {
         public FormCategoryManagement()
         {
             InitializeComponent();
         }
 
-        // Cấu hình HttpClient có gắn kèm Bearer Token từ SessionManager
         private HttpClient GetAuthenticatedClient()
         {
             return ApiClientService.CreateClient();
         }
 
-        // Phân quyền giao diện và tự động tải danh sách nhóm hàng khi mở Form
         private async void FormCategoryManagement_Load(object? sender, EventArgs e)
         {
-            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Warehouse")
-            {
-                btnDelete.Enabled = false;
-                btnDelete.BackColor = Color.FromArgb(148, 163, 184);
-                btnDelete.Text = "Xóa (Chỉ Admin/Kho)";
-            }
+            dgvCategories.Columns.Clear();
+            dgvCategories.Columns.Add(new DataGridViewTextBoxColumn { Name = "CategoryId", DataPropertyName = "CategoryId", HeaderText = AppLanguage.T("cat.id"), FillWeight = 15 });
+            dgvCategories.Columns.Add(new DataGridViewTextBoxColumn { Name = "CategoryName", DataPropertyName = "CategoryName", HeaderText = AppLanguage.T("cat.name"), FillWeight = 35 });
+            dgvCategories.Columns.Add(new DataGridViewTextBoxColumn { Name = "Description", DataPropertyName = "Description", HeaderText = AppLanguage.T("cat.desc"), FillWeight = 50 });
 
-            Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            string role = (SessionManager.CurrentRole ?? string.Empty).Trim().ToUpperInvariant();
+            bool canDelete = role == "ADMIN" || role == "WAREHOUSE";
+            btnDelete.IsDenied = !canDelete;
+
+            ApplyLanguage();
             await LoadDataAsync();
         }
 
-        // Gọi API GET lấy danh sách nhóm hàng và đổ lên DataGridView
+        public void ApplyLanguage()
+        {
+            Text = AppLanguage.T("cat.title");
+            lblTitle.Text = AppLanguage.T("cat.title");
+            txtKeyword.PlaceholderText = AppLanguage.T("cat.search_placeholder");
+            btnSearch.Text = AppLanguage.T("common.search");
+            btnLoad.Text = AppLanguage.T("common.refresh");
+            lblDetailTitle.Text = AppLanguage.T("cat.detail_title");
+            lblId.Text = AppLanguage.T("cat.id");
+            lblCategoryName.Text = AppLanguage.T("cat.name");
+            lblDescription.Text = AppLanguage.T("cat.desc");
+            btnAdd.Text = AppLanguage.T("common.add");
+            btnUpdate.Text = AppLanguage.T("common.update");
+            btnDelete.Text = AppLanguage.T("common.delete");
+            btnClear.Text = AppLanguage.T("common.clear");
+
+            if (dgvCategories.Columns.Count > 0)
+            {
+                dgvCategories.Columns["CategoryId"]!.HeaderText = AppLanguage.T("cat.id");
+                dgvCategories.Columns["CategoryName"]!.HeaderText = AppLanguage.T("cat.name");
+                dgvCategories.Columns["Description"]!.HeaderText = AppLanguage.T("cat.desc");
+            }
+        }
+
         private async Task LoadDataAsync()
         {
             try
@@ -39,20 +61,20 @@ namespace MiniSupermarket.WinForms
                 var client = GetAuthenticatedClient();
                 var categories = await client.GetFromJsonAsync<List<CategoryDto>>("categories");
                 dgvCategories.DataSource = categories;
+                dgvCategories.ClearSelection();
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Lỗi quyền truy cập hoặc mất kết nối: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // Nút Tải lại dữ liệu
         private async void btnLoad_Click(object? sender, EventArgs e)
         {
+            txtKeyword.Clear();
             await LoadDataAsync();
         }
 
-        // Khi click vào một dòng trên DataGridView: Đưa dữ liệu lên các ô nhập
         private void dgvCategories_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
@@ -64,9 +86,14 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        // Nút THÊM MỚI (POST /api/categories)
         private async void btnAdd_Click(object? sender, EventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtCategoryName.Text))
+            {
+                MessageBox.Show(AppLanguage.T("cat.validate_name"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
                 var client = GetAuthenticatedClient();
@@ -79,27 +106,26 @@ namespace MiniSupermarket.WinForms
                 var response = await client.PostAsJsonAsync("categories", newCat);
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("Thêm mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(AppLanguage.T("cat.added"), AppLanguage.T("common.notice"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadDataAsync();
                     ClearInputs();
                 }
                 else
                 {
-                    MessageBox.Show("Thêm mới thất bại! Vui lòng kiểm tra tên nhóm hàng hoặc quyền truy cập.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(AppLanguage.T("cat.add_failed"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // Nút CẬP NHẬT (PUT /api/categories/{id})
         private async void btnUpdate_Click(object? sender, EventArgs e)
         {
             if (!int.TryParse(txtId.Text, out int id))
             {
-                MessageBox.Show("Vui lòng chọn nhóm hàng cần sửa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(AppLanguage.T("cat.select_edit"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -116,31 +142,37 @@ namespace MiniSupermarket.WinForms
                 var response = await client.PutAsJsonAsync($"categories/{id}", updateCat);
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("Cập nhật thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(AppLanguage.T("cat.updated"), AppLanguage.T("common.notice"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadDataAsync();
                     ClearInputs();
                 }
                 else
                 {
-                    MessageBox.Show(await ApiClientService.ReadErrorAsync(response), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(await ApiClientService.ReadErrorAsync(response), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // Nút XÓA (DELETE /api/categories/{id})
         private async void btnDelete_Click(object? sender, EventArgs e)
         {
-            if (!int.TryParse(txtId.Text, out int id))
+            if (btnDelete.IsDenied)
             {
-                MessageBox.Show("Vui lòng chọn nhóm hàng cần xóa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(AppLanguage.T("err.denied"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            var confirm = MessageBox.Show($"Bạn có chắc muốn xóa nhóm hàng ID = {id}?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (!int.TryParse(txtId.Text, out int id))
+            {
+                MessageBox.Show(AppLanguage.T("cat.select_delete"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string label = string.IsNullOrWhiteSpace(txtCategoryName.Text) ? $"#{id}" : txtCategoryName.Text.Trim();
+            var confirm = MessageBox.Show(string.Format(AppLanguage.T("cat.confirm_delete"), label), AppLanguage.T("common.confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (confirm == DialogResult.Yes)
             {
                 try
@@ -149,27 +181,26 @@ namespace MiniSupermarket.WinForms
                     var response = await client.DeleteAsync($"categories/{id}");
                     if (response.IsSuccessStatusCode)
                     {
-                        MessageBox.Show("Xóa thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show(AppLanguage.T("cat.deleted"), AppLanguage.T("common.notice"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                         await LoadDataAsync();
                         ClearInputs();
                     }
                     else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
                     {
-                        MessageBox.Show("Bạn không có quyền xóa nhóm hàng! Vai trò hiện tại không đủ quyền.", "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(AppLanguage.T("err.denied"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                     else
                     {
-                        MessageBox.Show(await ApiClientService.ReadErrorAsync(response), "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(await ApiClientService.ReadErrorAsync(response), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
-                catch (Exception ex)
+                catch
                 {
-                    MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
 
-        // Nút TÌM KIẾM (GET /api/categories/search?keyword=...)
         private async void btnSearch_Click(object? sender, EventArgs e)
         {
             string keyword = txtKeyword.Text.Trim();
@@ -185,22 +216,22 @@ namespace MiniSupermarket.WinForms
                 var result = await client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvCategories.DataSource = result;
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Không tìm thấy kết quả phù hợp: " + ex.Message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // Xóa trắng các ô nhập liệu
         private void ClearInputs()
         {
             txtId.Text = string.Empty;
             txtCategoryName.Text = string.Empty;
             txtDescription.Text = string.Empty;
+            dgvCategories.ClearSelection();
+            txtCategoryName.Focus();
         }
     }
 
-    // DTO trung gian hứng dữ liệu JSON trả về từ Server
     public class CategoryDto
     {
         public int CategoryId { get; set; }

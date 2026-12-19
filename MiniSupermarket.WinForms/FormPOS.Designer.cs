@@ -13,218 +13,432 @@ namespace MiniSupermarket.WinForms
             base.Dispose(disposing);
         }
 
-        private static Label MakeCaption(string text) => new()
-        {
-            Text = text,
-            AutoSize = true,
-            Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(71, 85, 105),
-            Margin = new Padding(0, 8, 0, 2)
-        };
-
         private void InitializeComponent()
         {
             tlpMain = new TableLayoutPanel();
             tlpLeft = new TableLayoutPanel();
-            tlpRight = new TableLayoutPanel();
-            txtBarcode = new TextBox();
+            pnlScanCard = new RoundedPanel();
+            pnlCatalogCard = new RoundedPanel();
+            pnlInvoiceCard = new RoundedPanel();
+
+            lblScanTitle = new Label();
+            txtBarcode = new RoundedTextBox();
+            txtQuickSearch = new RoundedTextBox();
+            btnQuickSearch = UiTheme.CreateSecondaryButton("Tìm kiếm");
+
+            lblCatalogTitle = new Label();
+            lblCatalogHint = new Label();
+            dgvCatalog = new DataGridView();
+
+            lblInvoiceTitle = new Label();
+            lblItemCount = new Label();
             dgvCart = new DataGridView();
-            txtCustomerPhone = new TextBox();
+
+            lblCustomerLabel = new Label();
+            txtCustomerPhone = new RoundedTextBox();
             lblCustomerName = new Label();
-            lblTotalAmount = new Label();
-            txtCashReceived = new TextBox();
+
+            lblTotalCaption = new Label();
+            lblTotalAmount = new AmountPill();
+
+            lblCashCaption = new Label();
+            txtCashReceived = new RoundedTextBox();
+            btnCashExact = CreateQuickCashButton("Vừa đủ");
+            btnCash50k = CreateQuickCashButton("50.000");
+            btnCash100k = CreateQuickCashButton("100.000");
+            btnCash200k = CreateQuickCashButton("200.000");
+            btnCash500k = CreateQuickCashButton("500.000");
             lblChange = new Label();
-            btnCheckout = new Button();
-            btnClearCart = new Button();
+
+            btnCheckout = UiTheme.CreatePrimaryButton("Thanh toán (F9)");
+            btnClearCart = UiTheme.CreateSecondaryButton("Hủy giỏ (Esc)");
 
             tlpMain.SuspendLayout();
             tlpLeft.SuspendLayout();
-            tlpRight.SuspendLayout();
+            pnlScanCard.SuspendLayout();
+            pnlCatalogCard.SuspendLayout();
+            pnlInvoiceCard.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvCatalog).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvCart).BeginInit();
             SuspendLayout();
 
-            // tlpMain: Trái 65% - Phải 35%
-            tlpMain.ColumnCount = 2;
-            tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65F));
-            tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35F));
-            tlpMain.Controls.Add(tlpLeft, 0, 0);
-            tlpMain.Controls.Add(tlpRight, 1, 0);
+            // Root 2-column layout: 62% Left / 38% Right
             tlpMain.Dock = DockStyle.Fill;
-            tlpMain.Name = "tlpMain";
-            tlpMain.Padding = new Padding(12);
+            tlpMain.ColumnCount = 2;
+            tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62F));
+            tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38F));
             tlpMain.RowCount = 1;
             tlpMain.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpMain.BackColor = UiTheme.WorkspaceBg;
+            tlpMain.Controls.Add(tlpLeft, 0, 0);
+            tlpMain.Controls.Add(pnlInvoiceCard, 1, 0);
 
-            // tlpLeft
-            tlpLeft.BackColor = Color.White;
+            // Left column: Scan card (top) + Quick catalog card (fill)
+            tlpLeft.Dock = DockStyle.Fill;
             tlpLeft.ColumnCount = 1;
             tlpLeft.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tlpLeft.Controls.Add(MakeCaption("Quét / nhập mã vạch rồi nhấn Enter (F2)  -  Chọn dòng + Delete để xóa khỏi giỏ"), 0, 0);
-            tlpLeft.Controls.Add(txtBarcode, 0, 1);
-            tlpLeft.Controls.Add(dgvCart, 0, 2);
-            tlpLeft.Dock = DockStyle.Fill;
-            tlpLeft.Margin = new Padding(0, 0, 8, 0);
-            tlpLeft.Padding = new Padding(12);
-            tlpLeft.RowCount = 3;
-            tlpLeft.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            tlpLeft.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tlpLeft.RowCount = 2;
+            tlpLeft.RowStyles.Add(new RowStyle(SizeType.Absolute, 114F));
             tlpLeft.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpLeft.Margin = new Padding(0, 0, 12, 0);
+            tlpLeft.BackColor = UiTheme.WorkspaceBg;
+            tlpLeft.Controls.Add(pnlScanCard, 0, 0);
+            tlpLeft.Controls.Add(pnlCatalogCard, 0, 1);
 
-            // txtBarcode
-            txtBarcode.Dock = DockStyle.Top;
-            txtBarcode.Font = new Font("Segoe UI", 16F);
-            txtBarcode.Name = "txtBarcode";
-            txtBarcode.PlaceholderText = "Mã vạch sản phẩm...";
-            txtBarcode.KeyDown += txtBarcode_KeyDown;
+            // --- Scan & Quick Search Card ---
+            pnlScanCard.Dock = DockStyle.Fill;
+            pnlScanCard.Margin = new Padding(0, 0, 0, 12);
+            pnlScanCard.Padding = new Padding(16, 12, 16, 12);
 
-            // dgvCart
-            dgvCart.AllowUserToAddRows = false;
-            dgvCart.AllowUserToDeleteRows = false;
-            dgvCart.AutoGenerateColumns = false;
-            dgvCart.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvCart.BackgroundColor = Color.White;
-            dgvCart.BorderStyle = BorderStyle.None;
-            dgvCart.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-            dgvCart.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dgvCart.ColumnHeadersHeight = 36;
-            dgvCart.EnableHeadersVisualStyles = false;
-            dgvCart.Dock = DockStyle.Fill;
-            dgvCart.Margin = new Padding(0, 8, 0, 0);
-            dgvCart.MultiSelect = false;
-            dgvCart.Name = "dgvCart";
-            dgvCart.RowHeadersVisible = false;
-            dgvCart.RowTemplate.Height = 32;
-            dgvCart.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvCart.DefaultCellStyle.Font = new Font("Segoe UI", 10.5F);
-            dgvCart.CellEndEdit += dgvCart_CellEndEdit;
-            dgvCart.KeyDown += dgvCart_KeyDown;
-
-            // tlpRight
-            tlpRight.BackColor = Color.White;
-            tlpRight.ColumnCount = 1;
-            tlpRight.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tlpRight.Dock = DockStyle.Fill;
-            tlpRight.Margin = new Padding(8, 0, 0, 0);
-            tlpRight.Padding = new Padding(16, 8, 16, 16);
-            int r = 0;
-            void AddAuto(Control c)
+            var tlpScan = new TableLayoutPanel
             {
-                tlpRight.Controls.Add(c, 0, r++);
-                tlpRight.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            }
-            AddAuto(MakeCaption("SĐT khách hàng thân thiết (F3) - nhấn Enter để tra cứu"));
-            AddAuto(txtCustomerPhone);
-            AddAuto(lblCustomerName);
-            AddAuto(MakeCaption("TỔNG TIỀN"));
-            AddAuto(lblTotalAmount);
-            AddAuto(MakeCaption("Tiền khách đưa"));
-            AddAuto(txtCashReceived);
-            AddAuto(lblChange);
-            tlpRight.Controls.Add(new Panel { Dock = DockStyle.Fill }, 0, r++);
-            tlpRight.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpRight.Controls.Add(btnCheckout, 0, r++);
-            tlpRight.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
-            tlpRight.Controls.Add(btnClearCart, 0, r++);
-            tlpRight.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
-            tlpRight.RowCount = r;
+                Dock = DockStyle.Fill,
+                ColumnCount = 3,
+                RowCount = 2,
+                BackColor = UiTheme.CardBg
+            };
+            tlpScan.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
+            tlpScan.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+            tlpScan.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14F));
+            tlpScan.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            tlpScan.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            // txtCustomerPhone
-            txtCustomerPhone.Dock = DockStyle.Top;
-            txtCustomerPhone.Font = new Font("Segoe UI", 12F);
-            txtCustomerPhone.MaxLength = 15;
-            txtCustomerPhone.Name = "txtCustomerPhone";
-            txtCustomerPhone.PlaceholderText = "Số điện thoại...";
+            lblScanTitle.Dock = DockStyle.Fill;
+            lblScanTitle.Font = UiTheme.FontSection;
+            lblScanTitle.ForeColor = UiTheme.TextPrimary;
+            lblScanTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpScan.Controls.Add(lblScanTitle, 0, 0);
+            tlpScan.SetColumnSpan(lblScanTitle, 3);
+
+            txtBarcode.Dock = DockStyle.Fill;
+            txtBarcode.Margin = new Padding(0, 8, 8, 2);
+            txtBarcode.KeyDown += txtBarcode_KeyDown;
+            tlpScan.Controls.Add(txtBarcode, 0, 1);
+
+            txtQuickSearch.Dock = DockStyle.Fill;
+            txtQuickSearch.Margin = new Padding(0, 8, 8, 2);
+            txtQuickSearch.KeyDown += txtQuickSearch_KeyDown;
+            tlpScan.Controls.Add(txtQuickSearch, 1, 1);
+
+            btnQuickSearch.Dock = DockStyle.Fill;
+            btnQuickSearch.Margin = new Padding(0, 8, 0, 2);
+            btnQuickSearch.Click += btnQuickSearch_Click;
+            tlpScan.Controls.Add(btnQuickSearch, 2, 1);
+
+            pnlScanCard.Controls.Add(tlpScan);
+
+            // --- Quick Product Catalog Card ---
+            pnlCatalogCard.Dock = DockStyle.Fill;
+            pnlCatalogCard.Margin = new Padding(0);
+            pnlCatalogCard.Padding = new Padding(16, 14, 16, 14);
+
+            var tlpCatalog = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                BackColor = UiTheme.CardBg
+            };
+            tlpCatalog.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpCatalog.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            tlpCatalog.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpCatalog.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            lblCatalogTitle.Dock = DockStyle.Fill;
+            lblCatalogTitle.Font = UiTheme.FontSection;
+            lblCatalogTitle.ForeColor = UiTheme.TextPrimary;
+            lblCatalogTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpCatalog.Controls.Add(lblCatalogTitle, 0, 0);
+
+            lblCatalogHint.Dock = DockStyle.Fill;
+            lblCatalogHint.Font = UiTheme.FontSmall;
+            lblCatalogHint.ForeColor = UiTheme.TextSecondary;
+            lblCatalogHint.TextAlign = ContentAlignment.TopLeft;
+            tlpCatalog.Controls.Add(lblCatalogHint, 0, 1);
+
+            UiTheme.StyleDataGridView(dgvCatalog);
+            dgvCatalog.AutoGenerateColumns = false;
+            dgvCatalog.ReadOnly = true;
+            dgvCatalog.Dock = DockStyle.Fill;
+            dgvCatalog.Margin = new Padding(0, 8, 0, 0);
+            dgvCatalog.CellDoubleClick += dgvCatalog_CellDoubleClick;
+            dgvCatalog.CellContentClick += dgvCatalog_CellContentClick;
+            tlpCatalog.Controls.Add(dgvCatalog, 0, 2);
+
+            pnlCatalogCard.Controls.Add(tlpCatalog);
+
+            // --- Right Column: Invoice Card ---
+            pnlInvoiceCard.Dock = DockStyle.Fill;
+            pnlInvoiceCard.Margin = new Padding(0);
+            pnlInvoiceCard.Padding = new Padding(18, 14, 18, 16);
+
+            var tlpInvoice = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 6,
+                BackColor = UiTheme.CardBg
+            };
+            tlpInvoice.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpInvoice.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));   // 0: Header
+            tlpInvoice.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));   // 1: Cart grid
+            tlpInvoice.RowStyles.Add(new RowStyle(SizeType.Absolute, 88F));   // 2: Loyalty customer
+            tlpInvoice.RowStyles.Add(new RowStyle(SizeType.Absolute, 82F));   // 3: Total Amount Pill (19pt)
+            tlpInvoice.RowStyles.Add(new RowStyle(SizeType.Absolute, 144F));  // 4: Cash + Quick Denominations + Large Change (16pt)
+            tlpInvoice.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));   // 5: Actions
+
+            // Row 0: Invoice Header
+            var tlpInvHeader = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                BackColor = UiTheme.CardBg
+            };
+            tlpInvHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70F));
+            tlpInvHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30F));
+
+            lblInvoiceTitle.Dock = DockStyle.Fill;
+            lblInvoiceTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            lblInvoiceTitle.ForeColor = UiTheme.TextPrimary;
+            lblInvoiceTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpInvHeader.Controls.Add(lblInvoiceTitle, 0, 0);
+
+            lblItemCount.Dock = DockStyle.Fill;
+            lblItemCount.Font = UiTheme.FontLabel;
+            lblItemCount.ForeColor = UiTheme.AccentText;
+            lblItemCount.TextAlign = ContentAlignment.MiddleRight;
+            tlpInvHeader.Controls.Add(lblItemCount, 1, 0);
+            tlpInvoice.Controls.Add(tlpInvHeader, 0, 0);
+
+            // Row 1: Cart Grid
+            UiTheme.StyleDataGridView(dgvCart);
+            dgvCart.AutoGenerateColumns = false;
+            dgvCart.Dock = DockStyle.Fill;
+            dgvCart.Margin = new Padding(0, 6, 0, 8);
+            dgvCart.CellEndEdit += dgvCart_CellEndEdit;
+            dgvCart.CellContentClick += dgvCart_CellContentClick;
+            dgvCart.KeyDown += dgvCart_KeyDown;
+            tlpInvoice.Controls.Add(dgvCart, 0, 1);
+
+            // Row 2: Loyalty Customer
+            var tlpCust = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                BackColor = UiTheme.CardBg,
+                Margin = new Padding(0, 2, 0, 6)
+            };
+            tlpCust.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpCust.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpCust.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            tlpCust.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            lblCustomerLabel.Dock = DockStyle.Fill;
+            lblCustomerLabel.Font = UiTheme.FontLabel;
+            lblCustomerLabel.ForeColor = UiTheme.TextSecondary;
+            lblCustomerLabel.TextAlign = ContentAlignment.MiddleLeft;
+            tlpCust.Controls.Add(lblCustomerLabel, 0, 0);
+
+            txtCustomerPhone.Dock = DockStyle.Fill;
+            txtCustomerPhone.Margin = new Padding(0, 2, 0, 2);
             txtCustomerPhone.KeyDown += txtCustomerPhone_KeyDown;
+            tlpCust.Controls.Add(txtCustomerPhone, 0, 1);
 
-            // lblCustomerName
-            lblCustomerName.AutoSize = true;
-            lblCustomerName.Font = new Font("Segoe UI", 10.5F, FontStyle.Italic);
-            lblCustomerName.ForeColor = Color.FromArgb(37, 99, 235);
-            lblCustomerName.Margin = new Padding(0, 6, 0, 0);
-            lblCustomerName.Name = "lblCustomerName";
-            lblCustomerName.Text = "Khách vãng lai";
+            lblCustomerName.Dock = DockStyle.Fill;
+            lblCustomerName.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
+            lblCustomerName.ForeColor = UiTheme.InfoText;
+            lblCustomerName.TextAlign = ContentAlignment.MiddleLeft;
+            lblCustomerName.AutoEllipsis = true;
+            tlpCust.Controls.Add(lblCustomerName, 0, 2);
+            tlpInvoice.Controls.Add(tlpCust, 0, 2);
 
-            // lblTotalAmount
-            lblTotalAmount.AutoSize = true;
-            lblTotalAmount.Font = new Font("Segoe UI", 28F, FontStyle.Bold);
-            lblTotalAmount.ForeColor = Color.FromArgb(220, 38, 38);
-            lblTotalAmount.Name = "lblTotalAmount";
-            lblTotalAmount.Text = "0 đ";
+            // Row 3: Total Amount Pill
+            var tlpTotal = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                BackColor = UiTheme.CardBg
+            };
+            tlpTotal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpTotal.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpTotal.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            // txtCashReceived
-            txtCashReceived.Dock = DockStyle.Top;
-            txtCashReceived.Font = new Font("Segoe UI", 14F);
-            txtCashReceived.Name = "txtCashReceived";
+            lblTotalCaption.Dock = DockStyle.Fill;
+            lblTotalCaption.Font = UiTheme.FontLabel;
+            lblTotalCaption.ForeColor = UiTheme.TextSecondary;
+            lblTotalCaption.TextAlign = ContentAlignment.MiddleLeft;
+            tlpTotal.Controls.Add(lblTotalCaption, 0, 0);
+
+            lblTotalAmount.Dock = DockStyle.Fill;
+            lblTotalAmount.Margin = new Padding(0, 4, 0, 4);
+            lblTotalAmount.Font = new Font("Segoe UI", 19F, FontStyle.Bold);
+            tlpTotal.Controls.Add(lblTotalAmount, 0, 1);
+            tlpInvoice.Controls.Add(tlpTotal, 0, 3);
+
+            // Row 4: Cash Received + Quick Cash Denominations + Large Change
+            var tlpCash = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 4,
+                BackColor = UiTheme.CardBg
+            };
+            tlpCash.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpCash.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tlpCash.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            tlpCash.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            tlpCash.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            lblCashCaption.Dock = DockStyle.Fill;
+            lblCashCaption.Font = UiTheme.FontLabel;
+            lblCashCaption.ForeColor = UiTheme.TextSecondary;
+            lblCashCaption.TextAlign = ContentAlignment.MiddleLeft;
+            tlpCash.Controls.Add(lblCashCaption, 0, 0);
+
+            txtCashReceived.Dock = DockStyle.Fill;
             txtCashReceived.TextAlign = HorizontalAlignment.Right;
+            txtCashReceived.InnerTextBox.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            txtCashReceived.Margin = new Padding(0, 2, 0, 2);
             txtCashReceived.TextChanged += txtCashReceived_TextChanged;
+            tlpCash.Controls.Add(txtCashReceived, 0, 1);
 
-            // lblChange
-            lblChange.AutoSize = true;
-            lblChange.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            lblChange.ForeColor = Color.FromArgb(22, 163, 74);
-            lblChange.Margin = new Padding(0, 8, 0, 0);
-            lblChange.Name = "lblChange";
-            lblChange.Text = "Tiền thừa: 0 đ";
+            var tlpQuickCash = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 5,
+                RowCount = 1,
+                BackColor = UiTheme.CardBg,
+                Margin = new Padding(0, 4, 0, 2)
+            };
+            for (int i = 0; i < 5; i++)
+            {
+                tlpQuickCash.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+            }
+            tlpQuickCash.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            // btnCheckout
-            btnCheckout.BackColor = Color.FromArgb(22, 163, 74);
-            btnCheckout.Cursor = Cursors.Hand;
-            btnCheckout.Dock = DockStyle.Fill;
-            btnCheckout.FlatAppearance.BorderSize = 0;
-            btnCheckout.FlatStyle = FlatStyle.Flat;
-            btnCheckout.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            btnCheckout.ForeColor = Color.White;
-            btnCheckout.Margin = new Padding(0, 0, 0, 8);
-            btnCheckout.Name = "btnCheckout";
-            btnCheckout.Text = "THANH TOÁN (F9)";
-            btnCheckout.UseVisualStyleBackColor = false;
-            btnCheckout.Click += btnCheckout_Click;
+            btnCashExact.FillColor = UiTheme.AccentSoft;
+            btnCashExact.HoverColor = Color.FromArgb(254, 232, 204);
+            btnCashExact.TextColor = UiTheme.AccentText;
+            btnCashExact.BorderColor = Color.FromArgb(245, 198, 144);
+            btnCashExact.Click += (_, _) => SetQuickCash(_total);
+            btnCash50k.Click += (_, _) => SetQuickCash(50_000m);
+            btnCash100k.Click += (_, _) => SetQuickCash(100_000m);
+            btnCash200k.Click += (_, _) => SetQuickCash(200_000m);
+            btnCash500k.Click += (_, _) => SetQuickCash(500_000m);
 
-            // btnClearCart
-            btnClearCart.BackColor = Color.FromArgb(220, 38, 38);
-            btnClearCart.Cursor = Cursors.Hand;
+            var quickButtons = new[] { btnCashExact, btnCash50k, btnCash100k, btnCash200k, btnCash500k };
+            for (int i = 0; i < quickButtons.Length; i++)
+            {
+                quickButtons[i].Dock = DockStyle.Fill;
+                quickButtons[i].Margin = new Padding(i == 0 ? 0 : 4, 0, 0, 0);
+                tlpQuickCash.Controls.Add(quickButtons[i], i, 0);
+            }
+            tlpCash.Controls.Add(tlpQuickCash, 0, 2);
+
+            lblChange.Dock = DockStyle.Fill;
+            lblChange.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            lblChange.ForeColor = UiTheme.SuccessText;
+            lblChange.TextAlign = ContentAlignment.MiddleRight;
+            tlpCash.Controls.Add(lblChange, 0, 3);
+            tlpInvoice.Controls.Add(tlpCash, 0, 4);
+
+            // Row 5: Checkout & Clear Actions
+            var tlpActions = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                BackColor = UiTheme.CardBg,
+                Margin = new Padding(0, 6, 0, 0)
+            };
+            tlpActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36F));
+            tlpActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64F));
+
             btnClearCart.Dock = DockStyle.Fill;
-            btnClearCart.FlatAppearance.BorderSize = 0;
-            btnClearCart.FlatStyle = FlatStyle.Flat;
-            btnClearCart.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnClearCart.ForeColor = Color.White;
-            btnClearCart.Margin = new Padding(0);
-            btnClearCart.Name = "btnClearCart";
-            btnClearCart.Text = "HỦY GIỎ HÀNG (Esc)";
-            btnClearCart.UseVisualStyleBackColor = false;
+            btnClearCart.Margin = new Padding(0, 0, 8, 0);
             btnClearCart.Click += btnClearCart_Click;
+            tlpActions.Controls.Add(btnClearCart, 0, 0);
+
+            btnCheckout.Dock = DockStyle.Fill;
+            btnCheckout.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            btnCheckout.Margin = new Padding(0);
+            btnCheckout.Click += btnCheckout_Click;
+            tlpActions.Controls.Add(btnCheckout, 1, 0);
+            tlpInvoice.Controls.Add(tlpActions, 0, 5);
+
+            pnlInvoiceCard.Controls.Add(tlpInvoice);
 
             // FormPOS
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(244, 245, 247);
-            ClientSize = new Size(1040, 640);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = UiTheme.WorkspaceBg;
+            ClientSize = new Size(1200, 660);
             Controls.Add(tlpMain);
-            KeyPreview = true;
+            Font = UiTheme.FontBody;
             Name = "FormPOS";
-            Text = "Bán hàng (POS)";
+            Text = "Bán hàng";
             Load += FormPOS_Load;
 
+            ((System.ComponentModel.ISupportInitialize)dgvCatalog).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
-            tlpRight.ResumeLayout(false);
-            tlpRight.PerformLayout();
+            pnlInvoiceCard.ResumeLayout(false);
+            pnlCatalogCard.ResumeLayout(false);
+            pnlScanCard.ResumeLayout(false);
             tlpLeft.ResumeLayout(false);
-            tlpLeft.PerformLayout();
             tlpMain.ResumeLayout(false);
             ResumeLayout(false);
         }
 
+        private static RoundedButton CreateQuickCashButton(string text) => new()
+        {
+            Text = text,
+            FillColor = UiTheme.HeaderBg,
+            HoverColor = UiTheme.AccentSoft,
+            TextColor = UiTheme.TextPrimary,
+            BorderColor = UiTheme.BorderColor,
+            CornerRadius = 6,
+            Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+            Cursor = Cursors.Hand
+        };
+
         private TableLayoutPanel tlpMain = null!;
         private TableLayoutPanel tlpLeft = null!;
-        private TableLayoutPanel tlpRight = null!;
-        private TextBox txtBarcode = null!;
+        private RoundedPanel pnlScanCard = null!;
+        private RoundedPanel pnlCatalogCard = null!;
+        private RoundedPanel pnlInvoiceCard = null!;
+
+        private Label lblScanTitle = null!;
+        private RoundedTextBox txtBarcode = null!;
+        private RoundedTextBox txtQuickSearch = null!;
+        private RoundedButton btnQuickSearch = null!;
+
+        private Label lblCatalogTitle = null!;
+        private Label lblCatalogHint = null!;
+        private DataGridView dgvCatalog = null!;
+
+        private Label lblInvoiceTitle = null!;
+        private Label lblItemCount = null!;
         private DataGridView dgvCart = null!;
-        private TextBox txtCustomerPhone = null!;
+
+        private Label lblCustomerLabel = null!;
+        private RoundedTextBox txtCustomerPhone = null!;
         private Label lblCustomerName = null!;
-        private Label lblTotalAmount = null!;
-        private TextBox txtCashReceived = null!;
+
+        private Label lblTotalCaption = null!;
+        private AmountPill lblTotalAmount = null!;
+
+        private Label lblCashCaption = null!;
+        private RoundedTextBox txtCashReceived = null!;
+        private RoundedButton btnCashExact = null!;
+        private RoundedButton btnCash50k = null!;
+        private RoundedButton btnCash100k = null!;
+        private RoundedButton btnCash200k = null!;
+        private RoundedButton btnCash500k = null!;
         private Label lblChange = null!;
-        private Button btnCheckout = null!;
-        private Button btnClearCart = null!;
+
+        private RoundedButton btnCheckout = null!;
+        private RoundedButton btnClearCart = null!;
     }
 }

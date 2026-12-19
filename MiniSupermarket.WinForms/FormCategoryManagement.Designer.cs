@@ -1,4 +1,4 @@
-﻿namespace MiniSupermarket.WinForms
+namespace MiniSupermarket.WinForms
 {
     partial class FormCategoryManagement
     {
@@ -15,282 +15,247 @@
 
         private void InitializeComponent()
         {
+            tlpRoot = new TableLayoutPanel();
+            pnlToolbar = new RoundedPanel();
+            tlpBody = new TableLayoutPanel();
+            pnlGridCard = new RoundedPanel();
+            pnlDetailCard = new RoundedPanel();
+
             lblTitle = new Label();
-            grpInput = new GroupBox();
-            lblId = new Label();
-            txtId = new TextBox();
-            lblCategoryName = new Label();
-            txtCategoryName = new TextBox();
-            lblDescription = new Label();
-            txtDescription = new TextBox();
-            btnAdd = new Button();
-            btnUpdate = new Button();
-            btnDelete = new Button();
-            btnLoad = new Button();
-            grpSearch = new GroupBox();
-            lblKeyword = new Label();
-            txtKeyword = new TextBox();
-            btnSearch = new Button();
+            txtKeyword = new RoundedTextBox();
+            btnSearch = UiTheme.CreatePrimaryButton("Tìm kiếm");
+            btnLoad = UiTheme.CreateSecondaryButton("Làm mới");
+
             dgvCategories = new DataGridView();
 
-            grpInput.SuspendLayout();
-            grpSearch.SuspendLayout();
+            lblDetailTitle = new Label();
+            lblId = new Label();
+            txtId = new RoundedTextBox();
+            lblCategoryName = new Label();
+            txtCategoryName = new RoundedTextBox();
+            lblDescription = new Label();
+            txtDescription = new RoundedTextBox();
+
+            btnAdd = UiTheme.CreatePrimaryButton("Thêm mới");
+            btnUpdate = UiTheme.CreateInfoButton("Cập nhật");
+            btnDelete = UiTheme.CreateDangerButton("Xóa");
+            btnClear = UiTheme.CreateSecondaryButton("Nhập mới");
+
+            tlpRoot.SuspendLayout();
+            pnlToolbar.SuspendLayout();
+            tlpBody.SuspendLayout();
+            pnlGridCard.SuspendLayout();
+            pnlDetailCard.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvCategories).BeginInit();
             SuspendLayout();
 
-            // lblTitle
-            lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(30, 41, 59);
-            lblTitle.Location = new Point(20, 14);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(500, 28);
-            lblTitle.TabIndex = 0;
-            lblTitle.Text = "QUẢN LÝ NHÓM HÀNG (CATEGORIES)";
+            // Root
+            tlpRoot.Dock = DockStyle.Fill;
+            tlpRoot.ColumnCount = 1;
+            tlpRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpRoot.RowCount = 2;
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpRoot.BackColor = UiTheme.WorkspaceBg;
+            tlpRoot.Controls.Add(pnlToolbar, 0, 0);
+            tlpRoot.Controls.Add(tlpBody, 0, 1);
 
-            // grpInput
-            grpInput.BackColor = Color.White;
-            grpInput.Controls.Add(lblId);
-            grpInput.Controls.Add(txtId);
-            grpInput.Controls.Add(lblCategoryName);
-            grpInput.Controls.Add(txtCategoryName);
-            grpInput.Controls.Add(lblDescription);
-            grpInput.Controls.Add(txtDescription);
-            grpInput.Controls.Add(btnAdd);
-            grpInput.Controls.Add(btnUpdate);
-            grpInput.Controls.Add(btnDelete);
-            grpInput.Controls.Add(btnLoad);
-            grpInput.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            grpInput.ForeColor = Color.FromArgb(51, 65, 85);
-            grpInput.Location = new Point(20, 50);
-            grpInput.Name = "grpInput";
-            grpInput.Size = new Size(820, 162);
-            grpInput.TabIndex = 1;
-            grpInput.TabStop = false;
-            grpInput.Text = "Thông tin nhóm hàng";
+            // Toolbar
+            pnlToolbar.Dock = DockStyle.Fill;
+            pnlToolbar.Margin = new Padding(0, 0, 0, 12);
+            pnlToolbar.Padding = new Padding(16, 10, 16, 10);
 
-            // lblId
-            lblId.Font = new Font("Segoe UI", 9.5F);
-            lblId.Location = new Point(20, 35);
-            lblId.Name = "lblId";
-            lblId.Size = new Size(90, 23);
-            lblId.TabIndex = 0;
-            lblId.Text = "Mã nhóm:";
+            var tlpBar = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                RowCount = 1,
+                BackColor = UiTheme.CardBg
+            };
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30F));
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 12F));
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 12F));
 
-            // txtId
-            txtId.BackColor = Color.FromArgb(241, 245, 249);
-            txtId.Font = new Font("Segoe UI", 9.5F);
-            txtId.Location = new Point(115, 32);
-            txtId.Name = "txtId";
-            txtId.ReadOnly = true;
-            txtId.Size = new Size(160, 27);
-            txtId.TabIndex = 1;
+            lblTitle.Dock = DockStyle.Fill;
+            lblTitle.Font = UiTheme.FontTitle;
+            lblTitle.ForeColor = UiTheme.TextPrimary;
+            lblTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpBar.Controls.Add(lblTitle, 0, 0);
 
-            // lblCategoryName
-            lblCategoryName.Font = new Font("Segoe UI", 9.5F);
-            lblCategoryName.Location = new Point(305, 35);
-            lblCategoryName.Name = "lblCategoryName";
-            lblCategoryName.Size = new Size(115, 23);
-            lblCategoryName.TabIndex = 2;
-            lblCategoryName.Text = "Tên nhóm hàng:";
+            txtKeyword.Dock = DockStyle.Fill;
+            txtKeyword.Margin = new Padding(8, 2, 8, 2);
+            txtKeyword.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSearch.PerformClick(); } };
+            tlpBar.Controls.Add(txtKeyword, 1, 0);
 
-            // txtCategoryName
-            txtCategoryName.Font = new Font("Segoe UI", 9.5F);
-            txtCategoryName.Location = new Point(425, 32);
-            txtCategoryName.Name = "txtCategoryName";
-            txtCategoryName.Size = new Size(370, 27);
-            txtCategoryName.TabIndex = 3;
-
-            // lblDescription
-            lblDescription.Font = new Font("Segoe UI", 9.5F);
-            lblDescription.Location = new Point(20, 75);
-            lblDescription.Name = "lblDescription";
-            lblDescription.Size = new Size(90, 23);
-            lblDescription.TabIndex = 4;
-            lblDescription.Text = "Mô tả:";
-
-            // txtDescription
-            txtDescription.Font = new Font("Segoe UI", 9.5F);
-            txtDescription.Location = new Point(115, 72);
-            txtDescription.Name = "txtDescription";
-            txtDescription.Size = new Size(680, 27);
-            txtDescription.TabIndex = 5;
-
-            // btnAdd
-            btnAdd.BackColor = Color.FromArgb(22, 163, 74);
-            btnAdd.Cursor = Cursors.Hand;
-            btnAdd.FlatAppearance.BorderSize = 0;
-            btnAdd.FlatStyle = FlatStyle.Flat;
-            btnAdd.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnAdd.ForeColor = Color.White;
-            btnAdd.Location = new Point(115, 114);
-            btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(120, 34);
-            btnAdd.TabIndex = 6;
-            btnAdd.Text = "Thêm mới";
-            btnAdd.UseVisualStyleBackColor = false;
-            btnAdd.Click += btnAdd_Click;
-
-            // btnUpdate
-            btnUpdate.BackColor = Color.FromArgb(37, 99, 235);
-            btnUpdate.Cursor = Cursors.Hand;
-            btnUpdate.FlatAppearance.BorderSize = 0;
-            btnUpdate.FlatStyle = FlatStyle.Flat;
-            btnUpdate.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnUpdate.ForeColor = Color.White;
-            btnUpdate.Location = new Point(247, 114);
-            btnUpdate.Name = "btnUpdate";
-            btnUpdate.Size = new Size(120, 34);
-            btnUpdate.TabIndex = 7;
-            btnUpdate.Text = "Cập nhật";
-            btnUpdate.UseVisualStyleBackColor = false;
-            btnUpdate.Click += btnUpdate_Click;
-
-            // btnDelete
-            btnDelete.BackColor = Color.FromArgb(220, 38, 38);
-            btnDelete.Cursor = Cursors.Hand;
-            btnDelete.FlatAppearance.BorderSize = 0;
-            btnDelete.FlatStyle = FlatStyle.Flat;
-            btnDelete.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnDelete.ForeColor = Color.White;
-            btnDelete.Location = new Point(379, 114);
-            btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(120, 34);
-            btnDelete.TabIndex = 8;
-            btnDelete.Text = "Xóa";
-            btnDelete.UseVisualStyleBackColor = false;
-            btnDelete.Click += btnDelete_Click;
-
-            // btnLoad
-            btnLoad.BackColor = Color.FromArgb(71, 85, 105);
-            btnLoad.Cursor = Cursors.Hand;
-            btnLoad.FlatAppearance.BorderSize = 0;
-            btnLoad.FlatStyle = FlatStyle.Flat;
-            btnLoad.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnLoad.ForeColor = Color.White;
-            btnLoad.Location = new Point(511, 114);
-            btnLoad.Name = "btnLoad";
-            btnLoad.Size = new Size(120, 34);
-            btnLoad.TabIndex = 9;
-            btnLoad.Text = "Tải lại";
-            btnLoad.UseVisualStyleBackColor = false;
-            btnLoad.Click += btnLoad_Click;
-
-            // grpSearch
-            grpSearch.BackColor = Color.White;
-            grpSearch.Controls.Add(lblKeyword);
-            grpSearch.Controls.Add(txtKeyword);
-            grpSearch.Controls.Add(btnSearch);
-            grpSearch.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            grpSearch.ForeColor = Color.FromArgb(51, 65, 85);
-            grpSearch.Location = new Point(20, 222);
-            grpSearch.Name = "grpSearch";
-            grpSearch.Size = new Size(820, 66);
-            grpSearch.TabIndex = 2;
-            grpSearch.TabStop = false;
-            grpSearch.Text = "Tìm kiếm nhóm hàng";
-
-            // lblKeyword
-            lblKeyword.Font = new Font("Segoe UI", 9.5F);
-            lblKeyword.Location = new Point(20, 28);
-            lblKeyword.Name = "lblKeyword";
-            lblKeyword.Size = new Size(135, 23);
-            lblKeyword.TabIndex = 0;
-            lblKeyword.Text = "Từ khóa tìm kiếm:";
-
-            // txtKeyword
-            txtKeyword.Font = new Font("Segoe UI", 9.5F);
-            txtKeyword.Location = new Point(160, 25);
-            txtKeyword.Name = "txtKeyword";
-            txtKeyword.Size = new Size(510, 27);
-            txtKeyword.TabIndex = 1;
-
-            // btnSearch
-            btnSearch.BackColor = Color.FromArgb(15, 118, 110);
-            btnSearch.Cursor = Cursors.Hand;
-            btnSearch.FlatAppearance.BorderSize = 0;
-            btnSearch.FlatStyle = FlatStyle.Flat;
-            btnSearch.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnSearch.ForeColor = Color.White;
-            btnSearch.Location = new Point(682, 23);
-            btnSearch.Name = "btnSearch";
-            btnSearch.Size = new Size(113, 31);
-            btnSearch.TabIndex = 2;
-            btnSearch.Text = "Tìm kiếm";
-            btnSearch.UseVisualStyleBackColor = false;
+            btnSearch.Dock = DockStyle.Fill;
+            btnSearch.Margin = new Padding(0, 2, 8, 2);
             btnSearch.Click += btnSearch_Click;
+            tlpBar.Controls.Add(btnSearch, 2, 0);
 
-            // dgvCategories
-            dgvCategories.AllowUserToAddRows = false;
-            dgvCategories.AllowUserToDeleteRows = false;
-            dgvCategories.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvCategories.BackgroundColor = Color.White;
-            dgvCategories.BorderStyle = BorderStyle.FixedSingle;
-            dgvCategories.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-            dgvCategories.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dgvCategories.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(30, 41, 59);
-            dgvCategories.ColumnHeadersHeight = 34;
-            dgvCategories.EnableHeadersVisualStyles = false;
-            dgvCategories.Location = new Point(20, 300);
-            dgvCategories.MultiSelect = false;
-            dgvCategories.Name = "dgvCategories";
+            btnLoad.Dock = DockStyle.Fill;
+            btnLoad.Margin = new Padding(0, 2, 0, 2);
+            btnLoad.Click += btnLoad_Click;
+            tlpBar.Controls.Add(btnLoad, 3, 0);
+
+            pnlToolbar.Controls.Add(tlpBar);
+
+            // Body: 65% Grid / 35% Detail
+            tlpBody.Dock = DockStyle.Fill;
+            tlpBody.ColumnCount = 2;
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65F));
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35F));
+            tlpBody.RowCount = 1;
+            tlpBody.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpBody.BackColor = UiTheme.WorkspaceBg;
+            tlpBody.Controls.Add(pnlGridCard, 0, 0);
+            tlpBody.Controls.Add(pnlDetailCard, 1, 0);
+
+            // Grid Card
+            pnlGridCard.Dock = DockStyle.Fill;
+            pnlGridCard.Margin = new Padding(0, 0, 12, 0);
+            pnlGridCard.Padding = new Padding(12);
+
+            UiTheme.StyleDataGridView(dgvCategories);
+            dgvCategories.AutoGenerateColumns = false;
             dgvCategories.ReadOnly = true;
-            dgvCategories.RowHeadersVisible = false;
-            dgvCategories.RowTemplate.Height = 28;
-            dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvCategories.Size = new Size(820, 240);
-            dgvCategories.TabIndex = 3;
+            dgvCategories.Dock = DockStyle.Fill;
             dgvCategories.CellClick += dgvCategories_CellClick;
+            pnlGridCard.Controls.Add(dgvCategories);
+
+            // Detail Card
+            pnlDetailCard.Dock = DockStyle.Fill;
+            pnlDetailCard.Margin = new Padding(0);
+            pnlDetailCard.Padding = new Padding(18, 16, 18, 16);
+
+            var tlpDetail = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 10,
+                BackColor = UiTheme.CardBg
+            };
+            tlpDetail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpDetail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F)); // 0: Header
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F)); // 1: lblId
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // 2: txtId
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F)); // 3: lblCategoryName
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // 4: txtCategoryName
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F)); // 5: lblDescription
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F)); // 6: txtDescription
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F)); // 7: Add / Update
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F)); // 8: Delete / Clear
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Percent, 100F)); // 9: Spacer hút khoảng trống thừa
+
+            lblDetailTitle.Dock = DockStyle.Fill;
+            lblDetailTitle.Font = UiTheme.FontSection;
+            lblDetailTitle.ForeColor = UiTheme.TextPrimary;
+            lblDetailTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpDetail.Controls.Add(lblDetailTitle, 0, 0);
+            tlpDetail.SetColumnSpan(lblDetailTitle, 2);
+
+            StyleFieldLabel(lblId);
+            tlpDetail.Controls.Add(lblId, 0, 1);
+            tlpDetail.SetColumnSpan(lblId, 2);
+
+            txtId.Dock = DockStyle.Fill;
+            txtId.ReadOnly = true;
+            txtId.Margin = new Padding(0, 2, 0, 4);
+            tlpDetail.Controls.Add(txtId, 0, 2);
+            tlpDetail.SetColumnSpan(txtId, 2);
+
+            StyleFieldLabel(lblCategoryName);
+            tlpDetail.Controls.Add(lblCategoryName, 0, 3);
+            tlpDetail.SetColumnSpan(lblCategoryName, 2);
+
+            txtCategoryName.Dock = DockStyle.Fill;
+            txtCategoryName.Margin = new Padding(0, 2, 0, 4);
+            tlpDetail.Controls.Add(txtCategoryName, 0, 4);
+            tlpDetail.SetColumnSpan(txtCategoryName, 2);
+
+            StyleFieldLabel(lblDescription);
+            tlpDetail.Controls.Add(lblDescription, 0, 5);
+            tlpDetail.SetColumnSpan(lblDescription, 2);
+
+            txtDescription.Dock = DockStyle.Fill;
+            txtDescription.Margin = new Padding(0, 2, 0, 8);
+            tlpDetail.Controls.Add(txtDescription, 0, 6);
+            tlpDetail.SetColumnSpan(txtDescription, 2);
+
+            btnAdd.Dock = DockStyle.Fill;
+            btnAdd.Margin = new Padding(0, 8, 6, 4);
+            btnAdd.Click += btnAdd_Click;
+            tlpDetail.Controls.Add(btnAdd, 0, 7);
+
+            btnUpdate.Dock = DockStyle.Fill;
+            btnUpdate.Margin = new Padding(6, 8, 0, 4);
+            btnUpdate.Click += btnUpdate_Click;
+            tlpDetail.Controls.Add(btnUpdate, 1, 7);
+
+            btnDelete.Dock = DockStyle.Fill;
+            btnDelete.Margin = new Padding(0, 4, 6, 4);
+            btnDelete.Click += btnDelete_Click;
+            tlpDetail.Controls.Add(btnDelete, 0, 8);
+
+            btnClear.Dock = DockStyle.Fill;
+            btnClear.Margin = new Padding(6, 4, 0, 4);
+            btnClear.Click += (_, _) => ClearInputs();
+            tlpDetail.Controls.Add(btnClear, 1, 8);
+
+            pnlDetailCard.Controls.Add(tlpDetail);
 
             // FormCategoryManagement
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(860, 560);
-            Controls.Add(lblTitle);
-            Controls.Add(grpInput);
-            Controls.Add(grpSearch);
-            Controls.Add(dgvCategories);
-            Font = new Font("Segoe UI", 9.5F);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = UiTheme.WorkspaceBg;
+            ClientSize = new Size(1100, 620);
+            Controls.Add(tlpRoot);
+            Font = UiTheme.FontBody;
             Name = "FormCategoryManagement";
-            StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản lý Nhóm hàng - Mini Supermarket";
+            Text = "Quản lý nhóm hàng";
             Load += FormCategoryManagement_Load;
 
-            grpInput.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            grpSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            txtCategoryName.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            txtDescription.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            txtKeyword.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            btnSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            dgvCategories.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            grpInput.ResumeLayout(false);
-            grpInput.PerformLayout();
-            grpSearch.ResumeLayout(false);
-            grpSearch.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvCategories).EndInit();
+            pnlDetailCard.ResumeLayout(false);
+            pnlGridCard.ResumeLayout(false);
+            tlpBody.ResumeLayout(false);
+            pnlToolbar.ResumeLayout(false);
+            tlpRoot.ResumeLayout(false);
             ResumeLayout(false);
-            PerformLayout();
         }
 
+        private static void StyleFieldLabel(Label lbl)
+        {
+            lbl.Dock = DockStyle.Fill;
+            lbl.Font = UiTheme.FontLabel;
+            lbl.ForeColor = UiTheme.TextSecondary;
+            lbl.TextAlign = ContentAlignment.BottomLeft;
+        }
+
+        private TableLayoutPanel tlpRoot = null!;
+        private RoundedPanel pnlToolbar = null!;
+        private TableLayoutPanel tlpBody = null!;
+        private RoundedPanel pnlGridCard = null!;
+        private RoundedPanel pnlDetailCard = null!;
+
         private Label lblTitle = null!;
-        private GroupBox grpInput = null!;
-        private Label lblId = null!;
-        private TextBox txtId = null!;
-        private Label lblCategoryName = null!;
-        private TextBox txtCategoryName = null!;
-        private Label lblDescription = null!;
-        private TextBox txtDescription = null!;
-        private Button btnAdd = null!;
-        private Button btnUpdate = null!;
-        private Button btnDelete = null!;
-        private Button btnLoad = null!;
-        private GroupBox grpSearch = null!;
-        private Label lblKeyword = null!;
-        private TextBox txtKeyword = null!;
-        private Button btnSearch = null!;
+        private RoundedTextBox txtKeyword = null!;
+        private RoundedButton btnSearch = null!;
+        private RoundedButton btnLoad = null!;
+
         private DataGridView dgvCategories = null!;
+
+        private Label lblDetailTitle = null!;
+        private Label lblId = null!;
+        private RoundedTextBox txtId = null!;
+        private Label lblCategoryName = null!;
+        private RoundedTextBox txtCategoryName = null!;
+        private Label lblDescription = null!;
+        private RoundedTextBox txtDescription = null!;
+
+        private RoundedButton btnAdd = null!;
+        private RoundedButton btnUpdate = null!;
+        private RoundedButton btnDelete = null!;
+        private RoundedButton btnClear = null!;
     }
 }

@@ -2,31 +2,87 @@ using System.Net.Http.Json;
 
 namespace MiniSupermarket.WinForms
 {
-    public partial class FormUserManagement : Form
+    public partial class FormUserManagement : Form, ILocalizableForm
     {
+        private sealed record RoleOption(string Value, string Label)
+        {
+            public override string ToString() => Label;
+        }
+
         public FormUserManagement()
         {
             InitializeComponent();
-            cboRole.SelectedItem = "Cashier";
+            BindRoleOptions("Cashier");
+        }
+
+        private void BindRoleOptions(string selectedRoleValue)
+        {
+            var options = new List<RoleOption>
+            {
+                new("Admin", AppLanguage.TranslateRole("Admin")),
+                new("Cashier", AppLanguage.TranslateRole("Cashier")),
+                new("Warehouse", AppLanguage.TranslateRole("Warehouse"))
+            };
+            cboRole.DisplayMember = nameof(RoleOption.Label);
+            cboRole.ValueMember = nameof(RoleOption.Value);
+            cboRole.DataSource = options;
+            cboRole.SelectedValue = options.Any(o => o.Value.Equals(selectedRoleValue, StringComparison.OrdinalIgnoreCase))
+                ? options.First(o => o.Value.Equals(selectedRoleValue, StringComparison.OrdinalIgnoreCase)).Value
+                : "Cashier";
         }
 
         private async void FormUserManagement_Load(object? sender, EventArgs e)
         {
-            AddColumn("UserId", "Mã TK", 8);
-            AddColumn("Username", "Tên đăng nhập", 22);
-            AddColumn("FullName", "Họ và tên", 30);
-            AddColumn("Role", "Vai trò", 16);
-            AddColumn("IsActive", "Đang hoạt động", 14, true);
+            dgvUsers.Columns.Clear();
+            AddColumn("UserId", AppLanguage.T("staff.id"), 10);
+            AddColumn("Username", AppLanguage.T("staff.username"), 22);
+            AddColumn("FullName", AppLanguage.T("staff.fullname"), 30);
+            AddColumn("Role", AppLanguage.T("staff.role"), 18);
+            AddColumn("IsActive", AppLanguage.T("staff.status"), 20);
+
+            ApplyLanguage();
             await LoadUsersAsync();
         }
 
-        private void AddColumn(string prop, string header, float weight, bool isBool = false)
+        public void ApplyLanguage()
         {
-            DataGridViewColumn col = isBool ? new DataGridViewCheckBoxColumn() : new DataGridViewTextBoxColumn();
-            col.Name = prop;
-            col.DataPropertyName = prop;
-            col.HeaderText = header;
-            col.FillWeight = weight;
+            string currentRole = cboRole.SelectedValue?.ToString() ?? "Cashier";
+            BindRoleOptions(currentRole);
+
+            Text = AppLanguage.T("staff.title");
+            lblTitle.Text = AppLanguage.T("staff.title");
+            btnLoad.Text = AppLanguage.T("common.refresh");
+            lblDetailTitle.Text = AppLanguage.T("staff.detail_title");
+            lblUserId.Text = AppLanguage.T("staff.id");
+            lblUsername.Text = AppLanguage.T("staff.username");
+            lblPassword.Text = AppLanguage.T("staff.password");
+            lblFullName.Text = AppLanguage.T("staff.fullname");
+            lblRole.Text = AppLanguage.T("staff.role");
+            btnAdd.Text = AppLanguage.T("common.add");
+            btnClear.Text = AppLanguage.T("common.clear");
+            btnResetPassword.Text = AppLanguage.T("staff.reset_pass");
+            btnToggleLock.Text = AppLanguage.T("staff.toggle_lock");
+
+            if (dgvUsers.Columns.Count > 0)
+            {
+                dgvUsers.Columns["UserId"]!.HeaderText = AppLanguage.T("staff.id");
+                dgvUsers.Columns["Username"]!.HeaderText = AppLanguage.T("staff.username");
+                dgvUsers.Columns["FullName"]!.HeaderText = AppLanguage.T("staff.fullname");
+                dgvUsers.Columns["Role"]!.HeaderText = AppLanguage.T("staff.role");
+                dgvUsers.Columns["IsActive"]!.HeaderText = AppLanguage.T("staff.status");
+                dgvUsers.Refresh();
+            }
+        }
+
+        private void AddColumn(string prop, string header, float weight)
+        {
+            var col = new DataGridViewTextBoxColumn
+            {
+                Name = prop,
+                DataPropertyName = prop,
+                HeaderText = header,
+                FillWeight = weight
+            };
             dgvUsers.Columns.Add(col);
         }
 
@@ -38,20 +94,38 @@ namespace MiniSupermarket.WinForms
                 dgvUsers.DataSource = users;
                 dgvUsers.ClearSelection();
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Lỗi quyền truy cập hoặc mất kết nối: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // Tô đỏ nhạt các tài khoản đang bị khóa
+        private void dgvUsers_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+            string colName = dgvUsers.Columns[e.ColumnIndex].Name;
+
+            if (colName == "Role" && e.Value is string roleVal)
+            {
+                e.Value = AppLanguage.TranslateRole(roleVal);
+                e.FormattingApplied = true;
+            }
+            else if (colName == "IsActive" && e.Value is bool active)
+            {
+                e.Value = active ? AppLanguage.T("staff.active") : AppLanguage.T("staff.locked");
+                e.CellStyle!.ForeColor = active ? UiTheme.SuccessText : UiTheme.DangerText;
+                e.CellStyle.Font = UiTheme.FontLabel;
+                e.FormattingApplied = true;
+            }
+        }
+
         private void dgvUsers_DataBindingComplete(object? sender, DataGridViewBindingCompleteEventArgs e)
         {
             foreach (DataGridViewRow row in dgvUsers.Rows)
             {
                 if (row.DataBoundItem is UserDto u && !u.IsActive)
                 {
-                    row.DefaultCellStyle.BackColor = Color.FromArgb(254, 226, 226);
+                    row.DefaultCellStyle.BackColor = UiTheme.DangerBg;
                 }
             }
         }
@@ -63,7 +137,7 @@ namespace MiniSupermarket.WinForms
             txtUserId.Text = u.UserId.ToString();
             txtUsername.Text = u.Username;
             txtFullName.Text = u.FullName;
-            cboRole.SelectedItem = cboRole.Items.Contains(u.Role) ? u.Role : "Cashier";
+            cboRole.SelectedValue = u.Role;
             txtPassword.Clear();
         }
 
@@ -73,12 +147,11 @@ namespace MiniSupermarket.WinForms
             await LoadUsersAsync();
         }
 
-        // POST /api/users
         private async void btnAdd_Click(object? sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtUsername.Text) || string.IsNullOrWhiteSpace(txtPassword.Text) || string.IsNullOrWhiteSpace(txtFullName.Text))
             {
-                MessageBox.Show("Vui lòng nhập đầy đủ Tên đăng nhập, Mật khẩu và Họ tên!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(AppLanguage.T("staff.validate_required"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -87,7 +160,7 @@ namespace MiniSupermarket.WinForms
                 Username = txtUsername.Text.Trim(),
                 Password = txtPassword.Text,
                 FullName = txtFullName.Text.Trim(),
-                Role = cboRole.Text,
+                Role = cboRole.SelectedValue?.ToString() ?? "Cashier",
                 IsActive = true
             };
 
@@ -96,51 +169,49 @@ namespace MiniSupermarket.WinForms
                 var response = await ApiClientService.CreateClient().PostAsJsonAsync("users", newUser);
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("Thêm người dùng mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(AppLanguage.T("staff.added"), AppLanguage.T("common.notice"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     ClearInputs();
                     await LoadUsersAsync();
                 }
                 else
                 {
-                    MessageBox.Show(await ApiClientService.ReadErrorAsync(response), "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(await ApiClientService.ReadErrorAsync(response), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // PUT /api/users/{UserId}/reset-password
         private async void btnResetPassword_Click(object? sender, EventArgs e)
         {
             if (!TryGetSelectedId(out int id)) return;
 
-            if (MessageBox.Show($"Đặt lại mật khẩu của '{txtUsername.Text}' về 123456?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (MessageBox.Show(string.Format(AppLanguage.T("staff.reset_confirm"), txtUsername.Text), AppLanguage.T("common.confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 return;
             }
 
-            await CallActionAsync($"users/{id}/reset-password", "Đã đặt lại mật khẩu về 123456!");
+            await CallActionAsync($"users/{id}/reset-password", AppLanguage.T("staff.reset_done"));
         }
 
-        // PUT /api/users/{UserId}/toggle-lock
         private async void btnToggleLock_Click(object? sender, EventArgs e)
         {
             if (!TryGetSelectedId(out int id)) return;
 
             if (string.Equals(txtUsername.Text, SessionManager.CurrentUsername, StringComparison.OrdinalIgnoreCase))
             {
-                MessageBox.Show("Không thể tự khóa tài khoản của chính mình!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(AppLanguage.T("staff.self_lock"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (MessageBox.Show($"Đảo trạng thái khóa/mở khóa của '{txtUsername.Text}'?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (MessageBox.Show(string.Format(AppLanguage.T("staff.lock_confirm"), txtUsername.Text), AppLanguage.T("common.confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 return;
             }
 
-            await CallActionAsync($"users/{id}/toggle-lock", "Đã cập nhật trạng thái tài khoản!");
+            await CallActionAsync($"users/{id}/toggle-lock", AppLanguage.T("staff.lock_done"));
             await LoadUsersAsync();
         }
 
@@ -151,16 +222,16 @@ namespace MiniSupermarket.WinForms
                 var response = await ApiClientService.CreateClient().PutAsync(url, null);
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show(successMessage, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(successMessage, AppLanguage.T("common.notice"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
-                    MessageBox.Show(await ApiClientService.ReadErrorAsync(response), "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(await ApiClientService.ReadErrorAsync(response), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -168,7 +239,7 @@ namespace MiniSupermarket.WinForms
         {
             if (int.TryParse(txtUserId.Text, out id)) return true;
 
-            MessageBox.Show("Vui lòng chọn một tài khoản trên danh sách!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(AppLanguage.T("staff.select_one"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
         }
 
@@ -178,12 +249,12 @@ namespace MiniSupermarket.WinForms
             txtUsername.Clear();
             txtPassword.Clear();
             txtFullName.Clear();
-            cboRole.SelectedItem = "Cashier";
+            cboRole.SelectedValue = "Cashier";
             dgvUsers.ClearSelection();
+            txtUsername.Focus();
         }
     }
 
-    // DTO trung gian hứng dữ liệu JSON người dùng từ Server
     public class UserDto
     {
         public int UserId { get; set; }

@@ -2,7 +2,7 @@ using System.Net.Http.Json;
 
 namespace MiniSupermarket.WinForms
 {
-    public partial class FormProductManagement : Form
+    public partial class FormProductManagement : Form, ILocalizableForm
     {
         private bool _loading;
 
@@ -13,20 +13,57 @@ namespace MiniSupermarket.WinForms
 
         private async void FormProductManagement_Load(object? sender, EventArgs e)
         {
-            AddColumn("ProductId", "Mã SP", 8);
-            AddColumn("Barcode", "Mã vạch", 18);
-            AddColumn("ProductName", "Tên sản phẩm", 34);
-            AddColumn("Price", "Đơn giá", 14, "N0");
-            AddColumn("StockQuantity", "Tồn kho", 10, "N0");
-            AddColumn("CategoryName", "Nhóm hàng", 20);
+            AddColumn("ProductId", AppLanguage.T("sales.col_code"), 8);
+            AddColumn("Barcode", AppLanguage.T("prod.barcode"), 18);
+            AddColumn("ProductName", AppLanguage.T("prod.name"), 34);
+            AddColumn("Price", AppLanguage.T("sales.col_price"), 14, "N0");
+            AddColumn("StockQuantity", AppLanguage.T("sales.col_stock"), 10, "N0");
+            AddColumn("CategoryName", AppLanguage.T("prod.category"), 20);
 
+            ApplyLanguage();
             await LoadCategoriesAsync();
             await LoadProductsAsync();
         }
 
+        public void ApplyLanguage()
+        {
+            Text = AppLanguage.T("prod.title");
+            lblTitle.Text = AppLanguage.T("prod.title");
+            txtSearchBarcode.PlaceholderText = AppLanguage.T("prod.search_placeholder");
+            btnSearch.Text = AppLanguage.T("common.search");
+            btnLoad.Text = AppLanguage.T("common.refresh");
+            lblDetailTitle.Text = AppLanguage.T("prod.detail_title");
+            lblId.Text = AppLanguage.T("prod.id");
+            lblBarcode.Text = AppLanguage.T("prod.barcode");
+            lblProductName.Text = AppLanguage.T("prod.name");
+            lblPrice.Text = AppLanguage.T("prod.price");
+            lblStock.Text = AppLanguage.T("prod.stock");
+            lblCategory.Text = AppLanguage.T("prod.category");
+            btnAdd.Text = AppLanguage.T("common.add");
+            btnUpdate.Text = AppLanguage.T("common.update");
+            btnDelete.Text = AppLanguage.T("common.delete");
+            btnClear.Text = AppLanguage.T("common.clear");
+
+            if (dgvProducts.Columns.Count > 0)
+            {
+                dgvProducts.Columns["ProductId"]!.HeaderText = AppLanguage.T("sales.col_code");
+                dgvProducts.Columns["Barcode"]!.HeaderText = AppLanguage.T("prod.barcode");
+                dgvProducts.Columns["ProductName"]!.HeaderText = AppLanguage.T("prod.name");
+                dgvProducts.Columns["Price"]!.HeaderText = AppLanguage.T("sales.col_price");
+                dgvProducts.Columns["StockQuantity"]!.HeaderText = AppLanguage.T("sales.col_stock");
+                dgvProducts.Columns["CategoryName"]!.HeaderText = AppLanguage.T("prod.category");
+            }
+        }
+
         private void AddColumn(string prop, string header, float weight, string? format = null)
         {
-            var col = new DataGridViewTextBoxColumn { Name = prop, DataPropertyName = prop, HeaderText = header, FillWeight = weight };
+            var col = new DataGridViewTextBoxColumn
+            {
+                Name = prop,
+                DataPropertyName = prop,
+                HeaderText = header,
+                FillWeight = weight
+            };
             if (format != null)
             {
                 col.DefaultCellStyle.Format = format;
@@ -39,19 +76,24 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
+                _loading = true;
                 var cats = await ApiClientService.CreateClient().GetFromJsonAsync<List<CategoryDto>>("categories") ?? new();
 
-                var filter = new List<CategoryDto> { new() { CategoryId = 0, CategoryName = "-- Tất cả --" } };
+                var filter = new List<CategoryDto> { new() { CategoryId = 0, CategoryName = AppLanguage.T("common.all") } };
                 filter.AddRange(cats);
                 cboFilterCategory.DisplayMember = "CategoryName";
                 cboFilterCategory.ValueMember = "CategoryId";
                 cboFilterCategory.DataSource = filter;
 
+                cboCategory.DisplayMember = "CategoryName";
+                cboCategory.ValueMember = "CategoryId";
                 cboCategory.DataSource = new List<CategoryDto>(cats);
+                _loading = false;
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Không tải được danh sách nhóm hàng: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _loading = false;
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -71,10 +113,10 @@ namespace MiniSupermarket.WinForms
                 dgvProducts.ClearSelection();
                 _loading = false;
             }
-            catch (Exception ex)
+            catch
             {
                 _loading = false;
-                MessageBox.Show("Lỗi quyền truy cập hoặc mất kết nối: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -83,7 +125,7 @@ namespace MiniSupermarket.WinForms
         private async void btnLoad_Click(object? sender, EventArgs e)
         {
             txtSearchBarcode.Clear();
-            cboFilterCategory.SelectedIndex = 0;
+            if (cboFilterCategory.Items.Count > 0) cboFilterCategory.SelectedIndex = 0;
             await LoadCategoriesAsync();
             await LoadProductsAsync();
         }
@@ -113,13 +155,13 @@ namespace MiniSupermarket.WinForms
         {
             if (string.IsNullOrWhiteSpace(txtBarcode.Text) || string.IsNullOrWhiteSpace(txtProductName.Text))
             {
-                MessageBox.Show("Vui lòng nhập Mã vạch và Tên sản phẩm!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(AppLanguage.T("prod.validate_required"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
             if (cboCategory.SelectedValue is not int)
             {
-                MessageBox.Show("Vui lòng chọn nhóm hàng!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(AppLanguage.T("prod.validate_category"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
@@ -142,11 +184,11 @@ namespace MiniSupermarket.WinForms
             try
             {
                 var response = await ApiClientService.CreateClient().PostAsJsonAsync("products", BuildPayload(0));
-                await HandleResultAsync(response, "Thêm sản phẩm thành công!");
+                await HandleResultAsync(response, AppLanguage.T("prod.added"));
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -154,7 +196,7 @@ namespace MiniSupermarket.WinForms
         {
             if (!int.TryParse(txtId.Text, out int id))
             {
-                MessageBox.Show("Vui lòng chọn sản phẩm cần sửa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(AppLanguage.T("prod.select_edit"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -162,11 +204,11 @@ namespace MiniSupermarket.WinForms
             try
             {
                 var response = await ApiClientService.CreateClient().PutAsJsonAsync($"products/{id}", BuildPayload(id));
-                await HandleResultAsync(response, "Cập nhật sản phẩm thành công!");
+                await HandleResultAsync(response, AppLanguage.T("prod.updated"));
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -174,11 +216,12 @@ namespace MiniSupermarket.WinForms
         {
             if (!int.TryParse(txtId.Text, out int id))
             {
-                MessageBox.Show("Vui lòng chọn sản phẩm cần xóa!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(AppLanguage.T("prod.select_delete"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (MessageBox.Show($"Bạn có chắc muốn xóa sản phẩm ID = {id}?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            string label = string.IsNullOrWhiteSpace(txtProductName.Text) ? $"#{id}" : txtProductName.Text.Trim();
+            if (MessageBox.Show(string.Format(AppLanguage.T("prod.confirm_delete"), label), AppLanguage.T("common.confirm"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 return;
             }
@@ -186,11 +229,11 @@ namespace MiniSupermarket.WinForms
             try
             {
                 var response = await ApiClientService.CreateClient().DeleteAsync($"products/{id}");
-                await HandleResultAsync(response, "Xóa sản phẩm thành công!");
+                await HandleResultAsync(response, AppLanguage.T("prod.deleted"));
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Lỗi kết nối Server: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(AppLanguage.T("err.connection"), AppLanguage.T("common.error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -198,13 +241,13 @@ namespace MiniSupermarket.WinForms
         {
             if (response.IsSuccessStatusCode)
             {
-                MessageBox.Show(successMessage, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(successMessage, AppLanguage.T("common.notice"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ClearInputs();
                 await LoadProductsAsync();
             }
             else
             {
-                MessageBox.Show(await ApiClientService.ReadErrorAsync(response), "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(await ApiClientService.ReadErrorAsync(response), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -223,7 +266,7 @@ namespace MiniSupermarket.WinForms
         }
     }
 
-    // DTO sản phẩm từ API (kèm Category.CategoryName)
+    // Dữ liệu sản phẩm
     public class ProductDto
     {
         public int ProductId { get; set; }
@@ -235,7 +278,7 @@ namespace MiniSupermarket.WinForms
         public CategoryDto? Category { get; set; }
     }
 
-    // Dòng hiển thị trên lưới sản phẩm
+    // Dòng hiển thị trên bảng sản phẩm
     public class ProductRow
     {
         public ProductRow(ProductDto p)

@@ -13,176 +13,265 @@ namespace MiniSupermarket.WinForms
             base.Dispose(disposing);
         }
 
-        private static Button MakeButton(string name, string text, Color color, EventHandler click)
-        {
-            var b = new Button
-            {
-                Name = name,
-                Text = text,
-                BackColor = color,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand,
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 0, 0, 8),
-                UseVisualStyleBackColor = false
-            };
-            b.FlatAppearance.BorderSize = 0;
-            b.Click += click;
-            return b;
-        }
-
-        private static Label MakeLabel(string text) => new()
-        {
-            Text = text,
-            AutoSize = true,
-            Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(51, 65, 85),
-            Margin = new Padding(0, 8, 0, 2)
-        };
-
         private void InitializeComponent()
         {
+            tlpRoot = new TableLayoutPanel();
+            pnlToolbar = new RoundedPanel();
             tlpBody = new TableLayoutPanel();
-            dgvUsers = new DataGridView();
-            grpDetail = new GroupBox();
-            tlpDetail = new TableLayoutPanel();
-            txtUserId = new TextBox();
-            txtUsername = new TextBox();
-            txtPassword = new TextBox();
-            txtFullName = new TextBox();
-            cboRole = new ComboBox();
-            btnAdd = MakeButton("btnAdd", "Thêm mới", Color.FromArgb(22, 163, 74), btnAdd_Click);
-            btnResetPassword = MakeButton("btnResetPassword", "Đặt lại mật khẩu (123456)", Color.FromArgb(37, 99, 235), btnResetPassword_Click);
-            btnToggleLock = MakeButton("btnToggleLock", "Khóa / Mở khóa", Color.FromArgb(234, 88, 12), btnToggleLock_Click);
-            btnLoad = MakeButton("btnLoad", "Tải lại / Làm mới", Color.FromArgb(71, 85, 105), btnLoad_Click);
+            pnlGridCard = new RoundedPanel();
+            pnlDetailCard = new RoundedPanel();
 
+            lblTitle = new Label();
+            btnLoad = UiTheme.CreateSecondaryButton("Làm mới");
+
+            dgvUsers = new DataGridView();
+
+            lblDetailTitle = new Label();
+            lblUserId = new Label();
+            txtUserId = new RoundedTextBox();
+            lblUsername = new Label();
+            txtUsername = new RoundedTextBox();
+            lblPassword = new Label();
+            txtPassword = new RoundedTextBox();
+            lblFullName = new Label();
+            txtFullName = new RoundedTextBox();
+            lblRole = new Label();
+            cboRole = new ComboBox();
+
+            btnAdd = UiTheme.CreatePrimaryButton("Thêm mới");
+            btnResetPassword = UiTheme.CreateInfoButton("Đặt lại mật khẩu");
+            btnToggleLock = UiTheme.CreateDangerButton("Khóa / Mở khóa");
+            btnClear = UiTheme.CreateSecondaryButton("Nhập mới");
+
+            tlpRoot.SuspendLayout();
+            pnlToolbar.SuspendLayout();
             tlpBody.SuspendLayout();
-            grpDetail.SuspendLayout();
-            tlpDetail.SuspendLayout();
+            pnlGridCard.SuspendLayout();
+            pnlDetailCard.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvUsers).BeginInit();
             SuspendLayout();
 
-            // tlpBody
-            tlpBody.ColumnCount = 2;
-            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 66F));
-            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
-            tlpBody.Controls.Add(dgvUsers, 0, 0);
-            tlpBody.Controls.Add(grpDetail, 1, 0);
+            // Root
+            tlpRoot.Dock = DockStyle.Fill;
+            tlpRoot.ColumnCount = 1;
+            tlpRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpRoot.RowCount = 2;
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 68F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpRoot.BackColor = UiTheme.WorkspaceBg;
+            tlpRoot.Controls.Add(pnlToolbar, 0, 0);
+            tlpRoot.Controls.Add(tlpBody, 0, 1);
+
+            // Toolbar
+            pnlToolbar.Dock = DockStyle.Fill;
+            pnlToolbar.Margin = new Padding(0, 0, 0, 12);
+            pnlToolbar.Padding = new Padding(16, 10, 16, 10);
+
+            var tlpBar = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                BackColor = UiTheme.CardBg
+            };
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 86F));
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14F));
+
+            lblTitle.Dock = DockStyle.Fill;
+            lblTitle.Font = UiTheme.FontTitle;
+            lblTitle.ForeColor = UiTheme.TextPrimary;
+            lblTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpBar.Controls.Add(lblTitle, 0, 0);
+
+            btnLoad.Dock = DockStyle.Fill;
+            btnLoad.Margin = new Padding(0, 2, 0, 2);
+            btnLoad.Click += btnLoad_Click;
+            tlpBar.Controls.Add(btnLoad, 1, 0);
+
+            pnlToolbar.Controls.Add(tlpBar);
+
+            // Body: 64% Grid / 36% Detail
             tlpBody.Dock = DockStyle.Fill;
-            tlpBody.Name = "tlpBody";
-            tlpBody.Padding = new Padding(12);
+            tlpBody.ColumnCount = 2;
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64F));
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36F));
             tlpBody.RowCount = 1;
             tlpBody.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpBody.BackColor = UiTheme.WorkspaceBg;
+            tlpBody.Controls.Add(pnlGridCard, 0, 0);
+            tlpBody.Controls.Add(pnlDetailCard, 1, 0);
 
-            // dgvUsers
-            dgvUsers.AllowUserToAddRows = false;
-            dgvUsers.AllowUserToDeleteRows = false;
+            // Grid Card
+            pnlGridCard.Dock = DockStyle.Fill;
+            pnlGridCard.Margin = new Padding(0, 0, 12, 0);
+            pnlGridCard.Padding = new Padding(12);
+
+            UiTheme.StyleDataGridView(dgvUsers);
             dgvUsers.AutoGenerateColumns = false;
-            dgvUsers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvUsers.BackgroundColor = Color.White;
-            dgvUsers.BorderStyle = BorderStyle.FixedSingle;
-            dgvUsers.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-            dgvUsers.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dgvUsers.ColumnHeadersHeight = 34;
-            dgvUsers.Dock = DockStyle.Fill;
-            dgvUsers.EnableHeadersVisualStyles = false;
-            dgvUsers.Margin = new Padding(0, 0, 10, 0);
-            dgvUsers.MultiSelect = false;
-            dgvUsers.Name = "dgvUsers";
             dgvUsers.ReadOnly = true;
-            dgvUsers.RowHeadersVisible = false;
-            dgvUsers.RowTemplate.Height = 28;
-            dgvUsers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvUsers.Dock = DockStyle.Fill;
             dgvUsers.SelectionChanged += dgvUsers_SelectionChanged;
             dgvUsers.DataBindingComplete += dgvUsers_DataBindingComplete;
+            dgvUsers.CellFormatting += dgvUsers_CellFormatting;
+            pnlGridCard.Controls.Add(dgvUsers);
 
-            // grpDetail
-            grpDetail.BackColor = Color.White;
-            grpDetail.Controls.Add(tlpDetail);
-            grpDetail.Dock = DockStyle.Fill;
-            grpDetail.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            grpDetail.Margin = new Padding(0);
-            grpDetail.Name = "grpDetail";
-            grpDetail.Padding = new Padding(12, 6, 12, 12);
-            grpDetail.Text = "Thông tin tài khoản";
+            // Detail Card
+            pnlDetailCard.Dock = DockStyle.Fill;
+            pnlDetailCard.Margin = new Padding(0);
+            pnlDetailCard.Padding = new Padding(18, 16, 18, 16);
 
-            // tlpDetail
-            tlpDetail.AutoScroll = true;
-            tlpDetail.ColumnCount = 1;
-            tlpDetail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tlpDetail.Dock = DockStyle.Fill;
-            tlpDetail.Name = "tlpDetail";
-            int r = 0;
-            void Row(string caption, Control input)
+            var tlpDetail = new TableLayoutPanel
             {
-                tlpDetail.Controls.Add(MakeLabel(caption), 0, r++);
-                tlpDetail.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-                input.Dock = DockStyle.Top;
-                input.Font = new Font("Segoe UI", 10F);
-                tlpDetail.Controls.Add(input, 0, r++);
-                tlpDetail.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            }
-            Row("Mã tài khoản (UserId)", txtUserId);
-            Row("Tên đăng nhập", txtUsername);
-            Row("Mật khẩu (chỉ dùng khi thêm mới)", txtPassword);
-            Row("Họ và tên", txtFullName);
-            Row("Vai trò", cboRole);
-            int firstBtn = r;
-            foreach (var b in new[] { btnAdd, btnResetPassword, btnToggleLock, btnLoad })
-            {
-                tlpDetail.Controls.Add(b, 0, r++);
-                tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
-            }
-            tlpDetail.Controls[tlpDetail.Controls.IndexOf(btnAdd)].Margin = new Padding(0, 14, 0, 8);
-            tlpDetail.RowStyles[firstBtn].Height = 52F;
-            tlpDetail.RowCount = r;
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 12,
+                BackColor = UiTheme.CardBg,
+                AutoScroll = true
+            };
+            tlpDetail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpDetail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F)); // 0: Header
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // 1: lblId / lblRole
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // 2: txtId / cboRole
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // 3: lblUsername
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // 4: txtUsername
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // 5: lblPassword
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // 6: txtPassword
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // 7: lblFullName
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // 8: txtFullName
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F)); // 9: Add / Clear
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F)); // 10: ResetPass / ToggleLock
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Percent, 100F)); // 11: Spacer hút khoảng trống thừa
 
-            txtUserId.BackColor = Color.FromArgb(241, 245, 249);
-            txtUserId.Name = "txtUserId";
+            lblDetailTitle.Dock = DockStyle.Fill;
+            lblDetailTitle.Font = UiTheme.FontSection;
+            lblDetailTitle.ForeColor = UiTheme.TextPrimary;
+            lblDetailTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpDetail.Controls.Add(lblDetailTitle, 0, 0);
+            tlpDetail.SetColumnSpan(lblDetailTitle, 2);
+
+            StyleFieldLabel(lblUserId);
+            StyleFieldLabel(lblRole);
+            tlpDetail.Controls.Add(lblUserId, 0, 1);
+            tlpDetail.Controls.Add(lblRole, 1, 1);
+
+            txtUserId.Dock = DockStyle.Fill;
             txtUserId.ReadOnly = true;
-            txtUsername.MaxLength = 50;
-            txtUsername.Name = "txtUsername";
-            txtPassword.MaxLength = 100;
-            txtPassword.Name = "txtPassword";
-            txtPassword.UseSystemPasswordChar = true;
-            txtFullName.MaxLength = 100;
-            txtFullName.Name = "txtFullName";
+            txtUserId.Margin = new Padding(0, 2, 6, 4);
+            tlpDetail.Controls.Add(txtUserId, 0, 2);
+
+            cboRole.Dock = DockStyle.Top;
             cboRole.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboRole.Items.AddRange(new object[] { "Admin", "Cashier", "Warehouse" });
-            cboRole.Name = "cboRole";
+            cboRole.Font = UiTheme.FontInput;
+            cboRole.Margin = new Padding(6, 6, 0, 4);
+            tlpDetail.Controls.Add(cboRole, 1, 2);
+
+            StyleFieldLabel(lblUsername);
+            tlpDetail.Controls.Add(lblUsername, 0, 3);
+            tlpDetail.SetColumnSpan(lblUsername, 2);
+
+            txtUsername.Dock = DockStyle.Fill;
+            txtUsername.MaxLength = 50;
+            txtUsername.Margin = new Padding(0, 2, 0, 4);
+            tlpDetail.Controls.Add(txtUsername, 0, 4);
+            tlpDetail.SetColumnSpan(txtUsername, 2);
+
+            StyleFieldLabel(lblPassword);
+            tlpDetail.Controls.Add(lblPassword, 0, 5);
+            tlpDetail.SetColumnSpan(lblPassword, 2);
+
+            txtPassword.Dock = DockStyle.Fill;
+            txtPassword.MaxLength = 100;
+            txtPassword.IsPassword = true;
+            txtPassword.Margin = new Padding(0, 2, 0, 4);
+            tlpDetail.Controls.Add(txtPassword, 0, 6);
+            tlpDetail.SetColumnSpan(txtPassword, 2);
+
+            StyleFieldLabel(lblFullName);
+            tlpDetail.Controls.Add(lblFullName, 0, 7);
+            tlpDetail.SetColumnSpan(lblFullName, 2);
+
+            txtFullName.Dock = DockStyle.Fill;
+            txtFullName.MaxLength = 100;
+            txtFullName.Margin = new Padding(0, 2, 0, 6);
+            tlpDetail.Controls.Add(txtFullName, 0, 8);
+            tlpDetail.SetColumnSpan(txtFullName, 2);
+
+            btnAdd.Dock = DockStyle.Fill;
+            btnAdd.Margin = new Padding(0, 8, 6, 4);
+            btnAdd.Click += btnAdd_Click;
+            tlpDetail.Controls.Add(btnAdd, 0, 9);
+
+            btnClear.Dock = DockStyle.Fill;
+            btnClear.Margin = new Padding(6, 8, 0, 4);
+            btnClear.Click += (_, _) => ClearInputs();
+            tlpDetail.Controls.Add(btnClear, 1, 9);
+
+            btnResetPassword.Dock = DockStyle.Fill;
+            btnResetPassword.Margin = new Padding(0, 4, 6, 4);
+            btnResetPassword.Click += btnResetPassword_Click;
+            tlpDetail.Controls.Add(btnResetPassword, 0, 10);
+
+            btnToggleLock.Dock = DockStyle.Fill;
+            btnToggleLock.Margin = new Padding(6, 4, 0, 4);
+            btnToggleLock.Click += btnToggleLock_Click;
+            tlpDetail.Controls.Add(btnToggleLock, 1, 10);
+
+            pnlDetailCard.Controls.Add(tlpDetail);
 
             // FormUserManagement
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(244, 245, 247);
-            ClientSize = new Size(1040, 640);
-            Controls.Add(tlpBody);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = UiTheme.WorkspaceBg;
+            ClientSize = new Size(1120, 640);
+            Controls.Add(tlpRoot);
+            Font = UiTheme.FontBody;
             Name = "FormUserManagement";
-            Text = "Quản trị Tài khoản";
+            Text = "Quản lý nhân viên";
             Load += FormUserManagement_Load;
 
             ((System.ComponentModel.ISupportInitialize)dgvUsers).EndInit();
-            tlpDetail.ResumeLayout(false);
-            tlpDetail.PerformLayout();
-            grpDetail.ResumeLayout(false);
+            pnlDetailCard.ResumeLayout(false);
+            pnlGridCard.ResumeLayout(false);
             tlpBody.ResumeLayout(false);
+            pnlToolbar.ResumeLayout(false);
+            tlpRoot.ResumeLayout(false);
             ResumeLayout(false);
         }
 
+        private static void StyleFieldLabel(Label lbl)
+        {
+            lbl.Dock = DockStyle.Fill;
+            lbl.Font = UiTheme.FontLabel;
+            lbl.ForeColor = UiTheme.TextSecondary;
+            lbl.TextAlign = ContentAlignment.BottomLeft;
+        }
+
+        private TableLayoutPanel tlpRoot = null!;
+        private RoundedPanel pnlToolbar = null!;
         private TableLayoutPanel tlpBody = null!;
+        private RoundedPanel pnlGridCard = null!;
+        private RoundedPanel pnlDetailCard = null!;
+
+        private Label lblTitle = null!;
+        private RoundedButton btnLoad = null!;
+
         private DataGridView dgvUsers = null!;
-        private GroupBox grpDetail = null!;
-        private TableLayoutPanel tlpDetail = null!;
-        private TextBox txtUserId = null!;
-        private TextBox txtUsername = null!;
-        private TextBox txtPassword = null!;
-        private TextBox txtFullName = null!;
+
+        private Label lblDetailTitle = null!;
+        private Label lblUserId = null!;
+        private RoundedTextBox txtUserId = null!;
+        private Label lblUsername = null!;
+        private RoundedTextBox txtUsername = null!;
+        private Label lblPassword = null!;
+        private RoundedTextBox txtPassword = null!;
+        private Label lblFullName = null!;
+        private RoundedTextBox txtFullName = null!;
+        private Label lblRole = null!;
         private ComboBox cboRole = null!;
-        private Button btnAdd = null!;
-        private Button btnResetPassword = null!;
-        private Button btnToggleLock = null!;
-        private Button btnLoad = null!;
+
+        private RoundedButton btnAdd = null!;
+        private RoundedButton btnResetPassword = null!;
+        private RoundedButton btnToggleLock = null!;
+        private RoundedButton btnClear = null!;
     }
 }

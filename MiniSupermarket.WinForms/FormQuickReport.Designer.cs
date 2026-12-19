@@ -13,117 +13,407 @@ namespace MiniSupermarket.WinForms
             base.Dispose(disposing);
         }
 
-        // Tạo một thẻ KPI: panel màu nền + nhãn tiêu đề nhỏ + nhãn giá trị lớn
-        private static Panel MakeCard(Color color, string caption, Label valueLabel, string name, float fontSize)
-        {
-            var card = new Panel { BackColor = color, Dock = DockStyle.Fill, Margin = new Padding(8), Padding = new Padding(16) };
-            var cap = new Label
-            {
-                Text = caption,
-                Dock = DockStyle.Top,
-                Height = 36,
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleCenter
-            };
-            valueLabel.Name = name;
-            valueLabel.Dock = DockStyle.Fill;
-            valueLabel.ForeColor = Color.White;
-            valueLabel.BackColor = color;
-            valueLabel.Font = new Font("Segoe UI", fontSize, FontStyle.Bold);
-            valueLabel.TextAlign = ContentAlignment.MiddleCenter;
-            valueLabel.Text = "-";
-            card.Controls.Add(valueLabel);
-            card.Controls.Add(cap);
-            return card;
-        }
-
         private void InitializeComponent()
         {
-            pnlFilter = new FlowLayoutPanel();
+            tlpRoot = new TableLayoutPanel();
+            pnlHeaderCard = new RoundedPanel();
+            tlpKpi = new TableLayoutPanel();
+            tlpBottom = new TableLayoutPanel();
+
+            lblTitle = new Label();
+            lblSubtitle = new Label();
             lblDate = new Label();
             dtpReportDate = new DateTimePicker();
-            btnRunReport = new Button();
-            tlpCards = new TableLayoutPanel();
-            lblTotalOrders = new Label();
-            lblTotalRevenue = new Label();
-            lblBestSeller = new Label();
+            btnToday = UiTheme.CreateSecondaryButton("Hôm nay");
+            btnYesterday = UiTheme.CreateSecondaryButton("Hôm qua");
+            btnRunReport = UiTheme.CreatePrimaryButton("Xem báo cáo");
 
-            pnlFilter.SuspendLayout();
-            tlpCards.SuspendLayout();
+            pnlOrdersCard = new RoundedPanel();
+            lblOrdersHeading = new Label();
+            lblTotalOrders = new Label();
+            lblOrdersSub = new Label();
+
+            pnlRevenueCard = new RoundedPanel();
+            lblRevenueHeading = new Label();
+            lblTotalRevenue = new AmountPill();
+            lblRevenueSub = new Label();
+
+            pnlBestCard = new RoundedPanel();
+            lblBestHeading = new Label();
+            lblBestSeller = new Label();
+            lblBestSub = new Label();
+
+            pnlSummaryCard = new RoundedPanel();
+            lblSummaryTitle = new Label();
+            lblSumDateKey = new Label();
+            lblSumDateVal = new Label();
+            lblSumStatusKey = new Label();
+            lblSumStatusVal = new Label();
+            lblSumAvgKey = new Label();
+            lblSumAvgVal = new Label();
+            lblSumOrdersKey = new Label();
+            lblSumOrdersVal = new Label();
+            lblSumBestKey = new Label();
+            lblSumBestVal = new Label();
+
+            pnlGuideCard = new RoundedPanel();
+            lblGuideTitle = new Label();
+            lblGuide1 = new Label();
+            lblGuide2 = new Label();
+            lblGuide3 = new Label();
+            lblGuide4 = new Label();
+
+            tlpRoot.SuspendLayout();
+            pnlHeaderCard.SuspendLayout();
+            tlpKpi.SuspendLayout();
+            tlpBottom.SuspendLayout();
+            pnlOrdersCard.SuspendLayout();
+            pnlRevenueCard.SuspendLayout();
+            pnlBestCard.SuspendLayout();
+            pnlSummaryCard.SuspendLayout();
+            pnlGuideCard.SuspendLayout();
             SuspendLayout();
 
-            // pnlFilter
-            pnlFilter.BackColor = Color.White;
-            pnlFilter.Controls.Add(lblDate);
-            pnlFilter.Controls.Add(dtpReportDate);
-            pnlFilter.Controls.Add(btnRunReport);
-            pnlFilter.Dock = DockStyle.Top;
-            pnlFilter.Height = 60;
-            pnlFilter.Name = "pnlFilter";
-            pnlFilter.Padding = new Padding(16, 14, 16, 0);
+            // Root layout: Header + 3 KPI Cards + Balanced 2-column Bottom Section
+            tlpRoot.Dock = DockStyle.Fill;
+            tlpRoot.ColumnCount = 1;
+            tlpRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpRoot.RowCount = 3;
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 96F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 200F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpRoot.BackColor = UiTheme.WorkspaceBg;
+            tlpRoot.Controls.Add(pnlHeaderCard, 0, 0);
+            tlpRoot.Controls.Add(tlpKpi, 0, 1);
+            tlpRoot.Controls.Add(tlpBottom, 0, 2);
 
-            lblDate.AutoSize = true;
-            lblDate.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-            lblDate.Margin = new Padding(0, 5, 8, 0);
-            lblDate.Text = "Ngày báo cáo:";
+            // Header & Date Filter Card (with Today / Yesterday quick buttons)
+            pnlHeaderCard.Dock = DockStyle.Fill;
+            pnlHeaderCard.Margin = new Padding(0, 0, 0, 14);
+            pnlHeaderCard.Padding = new Padding(20, 14, 20, 14);
 
+            var tlpHeader = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 6,
+                RowCount = 2,
+                BackColor = UiTheme.CardBg
+            };
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10F));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15F));
+            tlpHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 13F));
+            tlpHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 58F));
+            tlpHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 42F));
+
+            lblTitle.Dock = DockStyle.Fill;
+            lblTitle.Font = UiTheme.FontTitle;
+            lblTitle.ForeColor = UiTheme.TextPrimary;
+            lblTitle.TextAlign = ContentAlignment.BottomLeft;
+            tlpHeader.Controls.Add(lblTitle, 0, 0);
+
+            lblSubtitle.Dock = DockStyle.Fill;
+            lblSubtitle.Font = UiTheme.FontBody;
+            lblSubtitle.ForeColor = UiTheme.TextSecondary;
+            lblSubtitle.TextAlign = ContentAlignment.TopLeft;
+            tlpHeader.Controls.Add(lblSubtitle, 0, 1);
+
+            btnToday.Dock = DockStyle.Fill;
+            btnToday.Margin = new Padding(4, 8, 4, 8);
+            btnToday.Click += btnToday_Click;
+            tlpHeader.Controls.Add(btnToday, 1, 0);
+            tlpHeader.SetRowSpan(btnToday, 2);
+
+            btnYesterday.Dock = DockStyle.Fill;
+            btnYesterday.Margin = new Padding(4, 8, 8, 8);
+            btnYesterday.Click += btnYesterday_Click;
+            tlpHeader.Controls.Add(btnYesterday, 2, 0);
+            tlpHeader.SetRowSpan(btnYesterday, 2);
+
+            lblDate.Dock = DockStyle.Fill;
+            lblDate.Font = UiTheme.FontLabel;
+            lblDate.ForeColor = UiTheme.TextSecondary;
+            lblDate.TextAlign = ContentAlignment.MiddleRight;
+            tlpHeader.Controls.Add(lblDate, 3, 0);
+            tlpHeader.SetRowSpan(lblDate, 2);
+
+            dtpReportDate.Dock = DockStyle.Fill;
+            dtpReportDate.Format = DateTimePickerFormat.Short;
             dtpReportDate.Font = new Font("Segoe UI", 10.5F);
-            dtpReportDate.Format = DateTimePickerFormat.Custom;
-            dtpReportDate.CustomFormat = "dd/MM/yyyy";
-            dtpReportDate.Name = "dtpReportDate";
-            dtpReportDate.Size = new Size(160, 25);
-            dtpReportDate.Value = DateTime.Today;
+            dtpReportDate.Margin = new Padding(6, 12, 8, 10);
+            tlpHeader.Controls.Add(dtpReportDate, 4, 0);
+            tlpHeader.SetRowSpan(dtpReportDate, 2);
 
-            btnRunReport.BackColor = Color.FromArgb(37, 99, 235);
-            btnRunReport.Cursor = Cursors.Hand;
-            btnRunReport.FlatAppearance.BorderSize = 0;
-            btnRunReport.FlatStyle = FlatStyle.Flat;
-            btnRunReport.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnRunReport.ForeColor = Color.White;
-            btnRunReport.Margin = new Padding(16, 0, 0, 0);
-            btnRunReport.Name = "btnRunReport";
-            btnRunReport.Size = new Size(140, 31);
-            btnRunReport.Text = "Xem báo cáo";
-            btnRunReport.UseVisualStyleBackColor = false;
+            btnRunReport.Dock = DockStyle.Fill;
+            btnRunReport.Margin = new Padding(0, 8, 0, 8);
             btnRunReport.Click += btnRunReport_Click;
+            tlpHeader.Controls.Add(btnRunReport, 5, 0);
+            tlpHeader.SetRowSpan(btnRunReport, 2);
 
-            // tlpCards: 3 thẻ KPI
-            tlpCards.ColumnCount = 3;
-            for (int i = 0; i < 3; i++) tlpCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
-            tlpCards.Controls.Add(MakeCard(Color.FromArgb(37, 99, 235), "TỔNG SỐ HÓA ĐƠN", lblTotalOrders, "lblTotalOrders", 40F), 0, 0);
-            tlpCards.Controls.Add(MakeCard(Color.FromArgb(22, 163, 74), "TỔNG DOANH THU", lblTotalRevenue, "lblTotalRevenue", 32F), 1, 0);
-            tlpCards.Controls.Add(MakeCard(Color.FromArgb(234, 88, 12), "SẢN PHẨM BÁN CHẠY NHẤT", lblBestSeller, "lblBestSeller", 18F), 2, 0);
-            tlpCards.Dock = DockStyle.Fill;
-            tlpCards.Name = "tlpCards";
-            tlpCards.Padding = new Padding(8, 24, 8, 24);
-            tlpCards.RowCount = 1;
-            tlpCards.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            pnlHeaderCard.Controls.Add(tlpHeader);
+
+            // 3 KPI Cards (equal 33.3%)
+            tlpKpi.Dock = DockStyle.Fill;
+            tlpKpi.ColumnCount = 3;
+            tlpKpi.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            tlpKpi.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34F));
+            tlpKpi.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            tlpKpi.RowCount = 1;
+            tlpKpi.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpKpi.BackColor = UiTheme.WorkspaceBg;
+            tlpKpi.Margin = new Padding(0, 0, 0, 14);
+
+            // Card 1: Total Orders
+            BuildKpiCard(pnlOrdersCard, lblOrdersHeading, lblOrdersSub, UiTheme.InfoText, UiTheme.InfoBg, new Padding(0, 0, 10, 0), out var tlpC1);
+            lblTotalOrders.Dock = DockStyle.Fill;
+            lblTotalOrders.Font = new Font("Segoe UI", 28F, FontStyle.Bold);
+            lblTotalOrders.ForeColor = UiTheme.InfoText;
+            lblTotalOrders.TextAlign = ContentAlignment.MiddleLeft;
+            lblTotalOrders.Text = "0";
+            tlpC1.Controls.Add(lblTotalOrders, 0, 1);
+            tlpKpi.Controls.Add(pnlOrdersCard, 0, 0);
+
+            // Card 2: Total Revenue
+            BuildKpiCard(pnlRevenueCard, lblRevenueHeading, lblRevenueSub, UiTheme.AccentText, UiTheme.AccentSoft, new Padding(6, 0, 6, 0), out var tlpC2);
+            lblTotalRevenue.Dock = DockStyle.Fill;
+            lblTotalRevenue.Margin = new Padding(0, 10, 0, 10);
+            lblTotalRevenue.Font = new Font("Segoe UI", 22F, FontStyle.Bold);
+            lblTotalRevenue.Text = "0 đ";
+            tlpC2.Controls.Add(lblTotalRevenue, 0, 1);
+            tlpKpi.Controls.Add(pnlRevenueCard, 1, 0);
+
+            // Card 3: Best Seller
+            BuildKpiCard(pnlBestCard, lblBestHeading, lblBestSub, UiTheme.SuccessText, UiTheme.SuccessBg, new Padding(10, 0, 0, 0), out var tlpC3);
+            lblBestSeller.Dock = DockStyle.Fill;
+            lblBestSeller.Font = new Font("Segoe UI", 16.5F, FontStyle.Bold);
+            lblBestSeller.ForeColor = UiTheme.SuccessText;
+            lblBestSeller.TextAlign = ContentAlignment.MiddleLeft;
+            lblBestSeller.AutoEllipsis = true;
+            lblBestSeller.Text = "—";
+            tlpC3.Controls.Add(lblBestSeller, 0, 1);
+            tlpKpi.Controls.Add(pnlBestCard, 2, 0);
+
+            // Bottom 2-column Section: 58% Shift Summary / 42% Operational Checklist
+            tlpBottom.Dock = DockStyle.Fill;
+            tlpBottom.ColumnCount = 2;
+            tlpBottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58F));
+            tlpBottom.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
+            tlpBottom.RowCount = 1;
+            tlpBottom.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpBottom.BackColor = UiTheme.WorkspaceBg;
+            tlpBottom.Margin = new Padding(0);
+            tlpBottom.Controls.Add(pnlSummaryCard, 0, 0);
+            tlpBottom.Controls.Add(pnlGuideCard, 1, 0);
+
+            // Left Bottom Card: Shift Summary Table
+            pnlSummaryCard.Dock = DockStyle.Fill;
+            pnlSummaryCard.Margin = new Padding(0, 0, 10, 0);
+            pnlSummaryCard.Padding = new Padding(22, 18, 22, 18);
+
+            var tlpSummary = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 7,
+                BackColor = UiTheme.CardBg
+            };
+            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
+            tlpSummary.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
+            tlpSummary.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            for (int i = 0; i < 5; i++)
+            {
+                tlpSummary.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+            }
+            tlpSummary.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            lblSummaryTitle.Dock = DockStyle.Fill;
+            lblSummaryTitle.Font = UiTheme.FontSection;
+            lblSummaryTitle.ForeColor = UiTheme.TextPrimary;
+            lblSummaryTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpSummary.Controls.Add(lblSummaryTitle, 0, 0);
+            tlpSummary.SetColumnSpan(lblSummaryTitle, 2);
+
+            AddSummaryRow(tlpSummary, 1, lblSumDateKey, lblSumDateVal, UiTheme.TextPrimary);
+            AddSummaryRow(tlpSummary, 2, lblSumStatusKey, lblSumStatusVal, UiTheme.SuccessText);
+            AddSummaryRow(tlpSummary, 3, lblSumOrdersKey, lblSumOrdersVal, UiTheme.InfoText);
+            AddSummaryRow(tlpSummary, 4, lblSumAvgKey, lblSumAvgVal, UiTheme.AccentText);
+            AddSummaryRow(tlpSummary, 5, lblSumBestKey, lblSumBestVal, UiTheme.TextPrimary);
+
+            pnlSummaryCard.Controls.Add(tlpSummary);
+
+            // Right Bottom Card: End-of-Shift Checklist
+            pnlGuideCard.Dock = DockStyle.Fill;
+            pnlGuideCard.Margin = new Padding(6, 0, 0, 0);
+            pnlGuideCard.Padding = new Padding(22, 18, 22, 18);
+
+            var tlpGuide = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 6,
+                BackColor = UiTheme.CardBg
+            };
+            tlpGuide.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpGuide.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            for (int i = 0; i < 4; i++)
+            {
+                tlpGuide.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
+            }
+            tlpGuide.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            lblGuideTitle.Dock = DockStyle.Fill;
+            lblGuideTitle.Font = UiTheme.FontSection;
+            lblGuideTitle.ForeColor = UiTheme.TextPrimary;
+            lblGuideTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpGuide.Controls.Add(lblGuideTitle, 0, 0);
+
+            foreach (var (lbl, idx) in new[] { (lblGuide1, 1), (lblGuide2, 2), (lblGuide3, 3), (lblGuide4, 4) })
+            {
+                lbl.Dock = DockStyle.Fill;
+                lbl.Font = UiTheme.FontBody;
+                lbl.ForeColor = UiTheme.TextSecondary;
+                lbl.TextAlign = ContentAlignment.MiddleLeft;
+                lbl.Padding = new Padding(4, 2, 0, 2);
+                tlpGuide.Controls.Add(lbl, 0, idx);
+            }
+
+            pnlGuideCard.Controls.Add(tlpGuide);
 
             // FormQuickReport
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(244, 245, 247);
-            ClientSize = new Size(1040, 640);
-            Controls.Add(tlpCards);
-            Controls.Add(pnlFilter);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = UiTheme.WorkspaceBg;
+            ClientSize = new Size(1160, 660);
+            Controls.Add(tlpRoot);
+            Font = UiTheme.FontBody;
             Name = "FormQuickReport";
-            Text = "Báo cáo Doanh thu";
+            Text = "Báo cáo";
             Load += FormQuickReport_Load;
 
-            tlpCards.ResumeLayout(false);
-            pnlFilter.ResumeLayout(false);
-            pnlFilter.PerformLayout();
+            pnlGuideCard.ResumeLayout(false);
+            pnlSummaryCard.ResumeLayout(false);
+            pnlBestCard.ResumeLayout(false);
+            pnlRevenueCard.ResumeLayout(false);
+            pnlOrdersCard.ResumeLayout(false);
+            tlpBottom.ResumeLayout(false);
+            tlpKpi.ResumeLayout(false);
+            pnlHeaderCard.ResumeLayout(false);
+            tlpRoot.ResumeLayout(false);
             ResumeLayout(false);
         }
 
-        private FlowLayoutPanel pnlFilter = null!;
+        private static void AddSummaryRow(TableLayoutPanel tlp, int rowIndex, Label keyLabel, Label valLabel, Color valColor)
+        {
+            keyLabel.Dock = DockStyle.Fill;
+            keyLabel.Font = UiTheme.FontBody;
+            keyLabel.ForeColor = UiTheme.TextSecondary;
+            keyLabel.TextAlign = ContentAlignment.MiddleLeft;
+            keyLabel.BackColor = rowIndex % 2 == 1 ? UiTheme.HeaderBg : UiTheme.CardBg;
+            keyLabel.Padding = new Padding(10, 0, 8, 0);
+
+            valLabel.Dock = DockStyle.Fill;
+            valLabel.Font = UiTheme.FontLabel;
+            valLabel.ForeColor = valColor;
+            valLabel.TextAlign = ContentAlignment.MiddleRight;
+            valLabel.BackColor = rowIndex % 2 == 1 ? UiTheme.HeaderBg : UiTheme.CardBg;
+            valLabel.Padding = new Padding(8, 0, 10, 0);
+            valLabel.AutoEllipsis = true;
+            valLabel.Text = "—";
+
+            tlp.Controls.Add(keyLabel, 0, rowIndex);
+            tlp.Controls.Add(valLabel, 1, rowIndex);
+        }
+
+        private static void BuildKpiCard(
+            RoundedPanel card,
+            Label lblHeading,
+            Label lblSub,
+            Color badgeFg,
+            Color badgeBg,
+            Padding margin,
+            out TableLayoutPanel inner)
+        {
+            card.Dock = DockStyle.Fill;
+            card.Margin = margin;
+            card.Padding = new Padding(22, 18, 22, 18);
+
+            inner = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                BackColor = UiTheme.CardBg
+            };
+            inner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
+            inner.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+
+            lblHeading.Dock = DockStyle.Left;
+            lblHeading.AutoSize = true;
+            lblHeading.Font = UiTheme.FontLabel;
+            lblHeading.ForeColor = badgeFg;
+            lblHeading.BackColor = badgeBg;
+            lblHeading.Padding = new Padding(10, 4, 10, 4);
+            lblHeading.TextAlign = ContentAlignment.MiddleLeft;
+            inner.Controls.Add(lblHeading, 0, 0);
+
+            lblSub.Dock = DockStyle.Fill;
+            lblSub.Font = UiTheme.FontSmall;
+            lblSub.ForeColor = UiTheme.TextSecondary;
+            lblSub.TextAlign = ContentAlignment.BottomLeft;
+            inner.Controls.Add(lblSub, 0, 2);
+
+            card.Controls.Add(inner);
+        }
+
+        private TableLayoutPanel tlpRoot = null!;
+        private RoundedPanel pnlHeaderCard = null!;
+        private TableLayoutPanel tlpKpi = null!;
+        private TableLayoutPanel tlpBottom = null!;
+
+        private Label lblTitle = null!;
+        private Label lblSubtitle = null!;
         private Label lblDate = null!;
         private DateTimePicker dtpReportDate = null!;
-        private Button btnRunReport = null!;
-        private TableLayoutPanel tlpCards = null!;
+        private RoundedButton btnToday = null!;
+        private RoundedButton btnYesterday = null!;
+        private RoundedButton btnRunReport = null!;
+
+        private RoundedPanel pnlOrdersCard = null!;
+        private Label lblOrdersHeading = null!;
         private Label lblTotalOrders = null!;
-        private Label lblTotalRevenue = null!;
+        private Label lblOrdersSub = null!;
+
+        private RoundedPanel pnlRevenueCard = null!;
+        private Label lblRevenueHeading = null!;
+        private AmountPill lblTotalRevenue = null!;
+        private Label lblRevenueSub = null!;
+
+        private RoundedPanel pnlBestCard = null!;
+        private Label lblBestHeading = null!;
         private Label lblBestSeller = null!;
+        private Label lblBestSub = null!;
+
+        private RoundedPanel pnlSummaryCard = null!;
+        private Label lblSummaryTitle = null!;
+        private Label lblSumDateKey = null!;
+        private Label lblSumDateVal = null!;
+        private Label lblSumStatusKey = null!;
+        private Label lblSumStatusVal = null!;
+        private Label lblSumOrdersKey = null!;
+        private Label lblSumOrdersVal = null!;
+        private Label lblSumAvgKey = null!;
+        private Label lblSumAvgVal = null!;
+        private Label lblSumBestKey = null!;
+        private Label lblSumBestVal = null!;
+
+        private RoundedPanel pnlGuideCard = null!;
+        private Label lblGuideTitle = null!;
+        private Label lblGuide1 = null!;
+        private Label lblGuide2 = null!;
+        private Label lblGuide3 = null!;
+        private Label lblGuide4 = null!;
     }
 }

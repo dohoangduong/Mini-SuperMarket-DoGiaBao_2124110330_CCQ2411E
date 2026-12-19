@@ -1,3 +1,5 @@
+using System.Drawing.Drawing2D;
+
 namespace MiniSupermarket.WinForms
 {
     partial class FormLogin
@@ -15,127 +17,171 @@ namespace MiniSupermarket.WinForms
 
         private void InitializeComponent()
         {
-            lblTitle = new Label();
-            lblSubtitle = new Label();
-            pnlCard = new Panel();
+            tlpRoot = new TableLayoutPanel();
+            pnlLeft = new Panel();
+            pnlRight = new Panel();
+            btnLang = new LanguageToggleButton();
+            lblHeading = new Label();
+            lblSubheading = new Label();
             lblUser = new Label();
-            txtUser = new TextBox();
+            txtUser = new RoundedTextBox();
             lblPass = new Label();
-            txtPass = new TextBox();
-            btnLogin = new Button();
+            txtPass = new RoundedTextBox();
+            btnLogin = UiTheme.CreatePrimaryButton("Đăng nhập");
+            lblError = new Label();
 
-            pnlCard.SuspendLayout();
+            tlpRoot.SuspendLayout();
+            pnlRight.SuspendLayout();
             SuspendLayout();
 
-            // lblTitle
-            lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(30, 41, 59);
-            lblTitle.Location = new Point(24, 22);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(392, 32);
-            lblTitle.TabIndex = 0;
-            lblTitle.Text = "ĐĂNG NHẬP HỆ THỐNG";
-            lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+            // tlpRoot: 42% left / 58% right
+            tlpRoot.ColumnCount = 2;
+            tlpRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42F));
+            tlpRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58F));
+            tlpRoot.RowCount = 1;
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpRoot.Dock = DockStyle.Fill;
+            tlpRoot.Margin = new Padding(0);
+            tlpRoot.Padding = new Padding(0);
+            tlpRoot.Controls.Add(pnlLeft, 0, 0);
+            tlpRoot.Controls.Add(pnlRight, 1, 0);
 
-            // lblSubtitle
-            lblSubtitle.Font = new Font("Segoe UI", 9.5F);
-            lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
-            lblSubtitle.Location = new Point(24, 56);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(392, 22);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Siêu thị Mini - Xác thực JWT";
-            lblSubtitle.TextAlign = ContentAlignment.MiddleCenter;
+            // pnlLeft: flat #1E242B warm charcoal, custom-painted crisp brand panel
+            pnlLeft.BackColor = UiTheme.CharcoalBg;
+            pnlLeft.Dock = DockStyle.Fill;
+            pnlLeft.Margin = new Padding(0);
+            UiTheme.EnableDoubleBuffering(pnlLeft);
+            pnlLeft.Paint += pnlLeft_Paint;
 
-            // pnlCard
-            pnlCard.BackColor = Color.White;
-            pnlCard.BorderStyle = BorderStyle.FixedSingle;
-            pnlCard.Controls.Add(lblUser);
-            pnlCard.Controls.Add(txtUser);
-            pnlCard.Controls.Add(lblPass);
-            pnlCard.Controls.Add(txtPass);
-            pnlCard.Controls.Add(btnLogin);
-            pnlCard.Location = new Point(32, 92);
-            pnlCard.Name = "pnlCard";
-            pnlCard.Size = new Size(376, 196);
-            pnlCard.TabIndex = 2;
+            // pnlRight: flat #FFFFFF
+            pnlRight.BackColor = UiTheme.CardBg;
+            pnlRight.Dock = DockStyle.Fill;
+            pnlRight.Margin = new Padding(0);
+            pnlRight.Padding = new Padding(44, 24, 44, 28);
 
-            // lblUser
-            lblUser.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblUser.ForeColor = Color.FromArgb(51, 65, 85);
-            lblUser.Location = new Point(24, 20);
-            lblUser.Name = "lblUser";
-            lblUser.Size = new Size(120, 22);
-            lblUser.TabIndex = 0;
-            lblUser.Text = "Tài khoản:";
+            // Inner layout for right column
+            var tlpForm = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 9,
+                BackColor = UiTheme.CardBg
+            };
+            tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));  // 0: Lang toggle
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));  // 1: Heading
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));  // 2: Subheading
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));  // 3: lblUser
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));  // 4: txtUser
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));  // 5: lblPass
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));  // 6: txtPass
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));  // 7: btnLogin
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));  // 8: lblError
 
-            // txtUser
-            txtUser.Font = new Font("Segoe UI", 10F);
-            txtUser.Location = new Point(24, 44);
-            txtUser.Name = "txtUser";
-            txtUser.Size = new Size(326, 27);
-            txtUser.TabIndex = 1;
+            // Row 0: Language toggle aligned right
+            var pnlLangRow = new Panel { Dock = DockStyle.Fill, BackColor = UiTheme.CardBg };
+            btnLang.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnLang.Location = new Point(pnlLangRow.Width - btnLang.Width, 0);
+            pnlLangRow.Controls.Add(btnLang);
+            pnlLangRow.Resize += (_, _) => btnLang.Left = pnlLangRow.Width - btnLang.Width;
+            tlpForm.Controls.Add(pnlLangRow, 0, 0);
 
-            // lblPass
-            lblPass.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblPass.ForeColor = Color.FromArgb(51, 65, 85);
-            lblPass.Location = new Point(24, 82);
-            lblPass.Name = "lblPass";
-            lblPass.Size = new Size(120, 22);
-            lblPass.TabIndex = 2;
-            lblPass.Text = "Mật khẩu:";
+            // Row 1: Heading
+            lblHeading.Dock = DockStyle.Fill;
+            lblHeading.Font = new Font("Segoe UI", 16.5F, FontStyle.Bold);
+            lblHeading.ForeColor = UiTheme.TextPrimary;
+            lblHeading.TextAlign = ContentAlignment.BottomLeft;
+            tlpForm.Controls.Add(lblHeading, 0, 1);
 
-            // txtPass
-            txtPass.Font = new Font("Segoe UI", 10F);
-            txtPass.Location = new Point(24, 106);
-            txtPass.Name = "txtPass";
-            txtPass.Size = new Size(326, 27);
-            txtPass.TabIndex = 3;
-            txtPass.UseSystemPasswordChar = true;
+            // Row 2: Subheading
+            lblSubheading.Dock = DockStyle.Fill;
+            lblSubheading.Font = UiTheme.FontBody;
+            lblSubheading.ForeColor = UiTheme.TextSecondary;
+            lblSubheading.TextAlign = ContentAlignment.TopLeft;
+            lblSubheading.Margin = new Padding(0, 2, 0, 8);
+            tlpForm.Controls.Add(lblSubheading, 0, 2);
 
-            // btnLogin
-            btnLogin.BackColor = Color.FromArgb(37, 99, 235);
-            btnLogin.Cursor = Cursors.Hand;
-            btnLogin.FlatAppearance.BorderSize = 0;
-            btnLogin.FlatStyle = FlatStyle.Flat;
-            btnLogin.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnLogin.ForeColor = Color.White;
-            btnLogin.Location = new Point(24, 146);
-            btnLogin.Name = "btnLogin";
-            btnLogin.Size = new Size(326, 36);
-            btnLogin.TabIndex = 4;
-            btnLogin.Text = "Đăng nhập hệ thống";
-            btnLogin.UseVisualStyleBackColor = false;
+            // Row 3: lblUser
+            lblUser.Dock = DockStyle.Fill;
+            lblUser.Font = UiTheme.FontLabel;
+            lblUser.ForeColor = UiTheme.TextPrimary;
+            lblUser.TextAlign = ContentAlignment.BottomLeft;
+            lblUser.Margin = new Padding(0, 4, 0, 4);
+            tlpForm.Controls.Add(lblUser, 0, 3);
+
+            // Row 4: txtUser
+            txtUser.Dock = DockStyle.Top;
+            txtUser.Height = 42;
+            txtUser.Margin = new Padding(0, 2, 0, 6);
+            txtUser.TabIndex = 0;
+            txtUser.KeyDown += Input_KeyDown;
+            tlpForm.Controls.Add(txtUser, 0, 4);
+
+            // Row 5: lblPass
+            lblPass.Dock = DockStyle.Fill;
+            lblPass.Font = UiTheme.FontLabel;
+            lblPass.ForeColor = UiTheme.TextPrimary;
+            lblPass.TextAlign = ContentAlignment.BottomLeft;
+            lblPass.Margin = new Padding(0, 2, 0, 4);
+            tlpForm.Controls.Add(lblPass, 0, 5);
+
+            // Row 6: txtPass
+            txtPass.Dock = DockStyle.Top;
+            txtPass.Height = 42;
+            txtPass.IsPassword = true;
+            txtPass.Margin = new Padding(0, 2, 0, 8);
+            txtPass.TabIndex = 1;
+            txtPass.KeyDown += Input_KeyDown;
+            tlpForm.Controls.Add(txtPass, 0, 6);
+
+            // Row 7: btnLogin
+            btnLogin.Dock = DockStyle.Top;
+            btnLogin.Height = 44;
+            btnLogin.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            btnLogin.Margin = new Padding(0, 8, 0, 0);
+            btnLogin.TabIndex = 2;
             btnLogin.Click += btnLogin_Click;
+            tlpForm.Controls.Add(btnLogin, 0, 7);
+
+            // Row 8: Inline error message
+            lblError.Dock = DockStyle.Fill;
+            lblError.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+            lblError.ForeColor = UiTheme.DangerText;
+            lblError.TextAlign = ContentAlignment.TopLeft;
+            lblError.Padding = new Padding(0, 8, 0, 0);
+            lblError.Text = string.Empty;
+            tlpForm.Controls.Add(lblError, 0, 8);
+
+            pnlRight.Controls.Add(tlpForm);
 
             // FormLogin
-            AcceptButton = btnLogin;
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(440, 320);
-            Controls.Add(lblTitle);
-            Controls.Add(lblSubtitle);
-            Controls.Add(pnlCard);
-            Font = new Font("Segoe UI", 9.5F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = UiTheme.CardBg;
+            ClientSize = new Size(820, 480);
+            Controls.Add(tlpRoot);
+            Font = UiTheme.FontBody;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             Name = "FormLogin";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Đăng nhập - Mini Supermarket";
+            Text = "Đăng nhập — Siêu thị Mini";
 
-            pnlCard.ResumeLayout(false);
-            pnlCard.PerformLayout();
+            pnlRight.ResumeLayout(false);
+            tlpRoot.ResumeLayout(false);
             ResumeLayout(false);
         }
 
-        private Label lblTitle = null!;
-        private Label lblSubtitle = null!;
-        private Panel pnlCard = null!;
+        private TableLayoutPanel tlpRoot = null!;
+        private Panel pnlLeft = null!;
+        private Panel pnlRight = null!;
+        private LanguageToggleButton btnLang = null!;
+        private Label lblHeading = null!;
+        private Label lblSubheading = null!;
         private Label lblUser = null!;
-        private TextBox txtUser = null!;
+        private RoundedTextBox txtUser = null!;
         private Label lblPass = null!;
-        private TextBox txtPass = null!;
-        private Button btnLogin = null!;
+        private RoundedTextBox txtPass = null!;
+        private RoundedButton btnLogin = null!;
+        private Label lblError = null!;
     }
 }

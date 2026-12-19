@@ -13,256 +13,308 @@ namespace MiniSupermarket.WinForms
             base.Dispose(disposing);
         }
 
-        private static Button MakeButton(string name, string text, Color color, EventHandler click)
-        {
-            var b = new Button
-            {
-                Name = name,
-                Text = text,
-                BackColor = color,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                Cursor = Cursors.Hand,
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 0, 6, 0),
-                UseVisualStyleBackColor = false
-            };
-            b.FlatAppearance.BorderSize = 0;
-            b.Click += click;
-            return b;
-        }
-
-        private static Label MakeLabel(string text) => new()
-        {
-            Text = text,
-            AutoSize = true,
-            Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(51, 65, 85),
-            Margin = new Padding(0, 8, 0, 2)
-        };
-
         private void InitializeComponent()
         {
-            pnlFilter = new FlowLayoutPanel();
-            txtSearchBarcode = new TextBox();
-            cboFilterCategory = new ComboBox();
-            btnSearch = new Button();
-            btnLoad = new Button();
+            tlpRoot = new TableLayoutPanel();
+            pnlToolbar = new RoundedPanel();
             tlpBody = new TableLayoutPanel();
-            dgvProducts = new DataGridView();
-            grpDetail = new GroupBox();
-            tlpDetail = new TableLayoutPanel();
-            txtId = new TextBox();
-            txtBarcode = new TextBox();
-            txtProductName = new TextBox();
-            nudPrice = new NumericUpDown();
-            nudStock = new NumericUpDown();
-            cboCategory = new ComboBox();
-            tlpButtons = new TableLayoutPanel();
-            btnAdd = MakeButton("btnAdd", "Thêm mới", Color.FromArgb(22, 163, 74), btnAdd_Click);
-            btnUpdate = MakeButton("btnUpdate", "Cập nhật", Color.FromArgb(37, 99, 235), btnUpdate_Click);
-            btnDelete = MakeButton("btnDelete", "Xóa", Color.FromArgb(220, 38, 38), btnDelete_Click);
-            btnClear = MakeButton("btnClear", "Làm mới", Color.FromArgb(71, 85, 105), btnClear_Click);
+            pnlGridCard = new RoundedPanel();
+            pnlDetailCard = new RoundedPanel();
 
-            pnlFilter.SuspendLayout();
+            lblTitle = new Label();
+            txtSearchBarcode = new RoundedTextBox();
+            cboFilterCategory = new ComboBox();
+            btnSearch = UiTheme.CreatePrimaryButton("Tìm kiếm");
+            btnLoad = UiTheme.CreateSecondaryButton("Làm mới");
+
+            dgvProducts = new DataGridView();
+
+            lblDetailTitle = new Label();
+            lblId = new Label();
+            txtId = new RoundedTextBox();
+            lblBarcode = new Label();
+            txtBarcode = new RoundedTextBox();
+            lblProductName = new Label();
+            txtProductName = new RoundedTextBox();
+            lblPrice = new Label();
+            nudPrice = new NumericUpDown();
+            lblStock = new Label();
+            nudStock = new NumericUpDown();
+            lblCategory = new Label();
+            cboCategory = new ComboBox();
+
+            btnAdd = UiTheme.CreatePrimaryButton("Thêm mới");
+            btnUpdate = UiTheme.CreateInfoButton("Cập nhật");
+            btnDelete = UiTheme.CreateDangerButton("Xóa");
+            btnClear = UiTheme.CreateSecondaryButton("Nhập mới");
+
+            tlpRoot.SuspendLayout();
+            pnlToolbar.SuspendLayout();
             tlpBody.SuspendLayout();
-            grpDetail.SuspendLayout();
-            tlpDetail.SuspendLayout();
-            tlpButtons.SuspendLayout();
+            pnlGridCard.SuspendLayout();
+            pnlDetailCard.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvProducts).BeginInit();
             ((System.ComponentModel.ISupportInitialize)nudPrice).BeginInit();
             ((System.ComponentModel.ISupportInitialize)nudStock).BeginInit();
             SuspendLayout();
 
-            // pnlFilter
-            pnlFilter.BackColor = Color.White;
-            pnlFilter.Controls.Add(txtSearchBarcode);
-            pnlFilter.Controls.Add(cboFilterCategory);
-            pnlFilter.Controls.Add(btnSearch);
-            pnlFilter.Controls.Add(btnLoad);
-            pnlFilter.Dock = DockStyle.Top;
-            pnlFilter.Height = 56;
-            pnlFilter.Name = "pnlFilter";
-            pnlFilter.Padding = new Padding(12, 12, 12, 0);
+            // Root layout: Toolbar (top) + 2-column Body (fill)
+            tlpRoot.Dock = DockStyle.Fill;
+            tlpRoot.ColumnCount = 1;
+            tlpRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpRoot.RowCount = 2;
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
+            tlpRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpRoot.BackColor = UiTheme.WorkspaceBg;
+            tlpRoot.Controls.Add(pnlToolbar, 0, 0);
+            tlpRoot.Controls.Add(tlpBody, 0, 1);
 
-            txtSearchBarcode.Font = new Font("Segoe UI", 10F);
-            txtSearchBarcode.Name = "txtSearchBarcode";
-            txtSearchBarcode.PlaceholderText = "Mã vạch hoặc tên sản phẩm...";
-            txtSearchBarcode.Size = new Size(280, 25);
+            // Toolbar Card
+            pnlToolbar.Dock = DockStyle.Fill;
+            pnlToolbar.Margin = new Padding(0, 0, 0, 12);
+            pnlToolbar.Padding = new Padding(16, 10, 16, 10);
+
+            var tlpBar = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 5,
+                RowCount = 1,
+                BackColor = UiTheme.CardBg
+            };
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24F));
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32F));
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22F));
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 11F));
+            tlpBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 11F));
+
+            lblTitle.Dock = DockStyle.Fill;
+            lblTitle.Font = UiTheme.FontTitle;
+            lblTitle.ForeColor = UiTheme.TextPrimary;
+            lblTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpBar.Controls.Add(lblTitle, 0, 0);
+
+            txtSearchBarcode.Dock = DockStyle.Fill;
+            txtSearchBarcode.Margin = new Padding(8, 2, 8, 2);
             txtSearchBarcode.KeyDown += txtSearchBarcode_KeyDown;
+            tlpBar.Controls.Add(txtSearchBarcode, 1, 0);
 
+            cboFilterCategory.Dock = DockStyle.Fill;
             cboFilterCategory.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboFilterCategory.Font = new Font("Segoe UI", 10F);
-            cboFilterCategory.Name = "cboFilterCategory";
-            cboFilterCategory.Size = new Size(240, 25);
+            cboFilterCategory.Font = UiTheme.FontInput;
+            cboFilterCategory.Margin = new Padding(0, 6, 8, 2);
+            cboFilterCategory.SelectedIndexChanged += async (_, _) => { if (IsHandleCreated && !_loading) await LoadProductsAsync(); };
+            tlpBar.Controls.Add(cboFilterCategory, 2, 0);
 
-            btnSearch.BackColor = Color.FromArgb(15, 118, 110);
-            btnSearch.FlatAppearance.BorderSize = 0;
-            btnSearch.FlatStyle = FlatStyle.Flat;
-            btnSearch.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnSearch.ForeColor = Color.White;
-            btnSearch.Name = "btnSearch";
-            btnSearch.Size = new Size(110, 30);
-            btnSearch.Text = "Tìm kiếm";
-            btnSearch.UseVisualStyleBackColor = false;
+            btnSearch.Dock = DockStyle.Fill;
+            btnSearch.Margin = new Padding(0, 2, 8, 2);
             btnSearch.Click += btnSearch_Click;
+            tlpBar.Controls.Add(btnSearch, 3, 0);
 
-            btnLoad.BackColor = Color.FromArgb(71, 85, 105);
-            btnLoad.FlatAppearance.BorderSize = 0;
-            btnLoad.FlatStyle = FlatStyle.Flat;
-            btnLoad.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnLoad.ForeColor = Color.White;
-            btnLoad.Name = "btnLoad";
-            btnLoad.Size = new Size(110, 30);
-            btnLoad.Text = "Tải lại";
-            btnLoad.UseVisualStyleBackColor = false;
+            btnLoad.Dock = DockStyle.Fill;
+            btnLoad.Margin = new Padding(0, 2, 0, 2);
             btnLoad.Click += btnLoad_Click;
+            tlpBar.Controls.Add(btnLoad, 4, 0);
 
-            // tlpBody: Trái 68% - Phải 32%
-            tlpBody.ColumnCount = 2;
-            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 68F));
-            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32F));
-            tlpBody.Controls.Add(dgvProducts, 0, 0);
-            tlpBody.Controls.Add(grpDetail, 1, 0);
+            pnlToolbar.Controls.Add(tlpBar);
+
+            // Body: 66% Grid Card / 34% Detail Card
             tlpBody.Dock = DockStyle.Fill;
-            tlpBody.Name = "tlpBody";
-            tlpBody.Padding = new Padding(12);
+            tlpBody.ColumnCount = 2;
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 66F));
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
             tlpBody.RowCount = 1;
             tlpBody.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpBody.BackColor = UiTheme.WorkspaceBg;
+            tlpBody.Controls.Add(pnlGridCard, 0, 0);
+            tlpBody.Controls.Add(pnlDetailCard, 1, 0);
 
-            // dgvProducts
-            dgvProducts.AllowUserToAddRows = false;
-            dgvProducts.AllowUserToDeleteRows = false;
+            // Grid Card
+            pnlGridCard.Dock = DockStyle.Fill;
+            pnlGridCard.Margin = new Padding(0, 0, 12, 0);
+            pnlGridCard.Padding = new Padding(12);
+
+            UiTheme.StyleDataGridView(dgvProducts);
             dgvProducts.AutoGenerateColumns = false;
-            dgvProducts.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvProducts.BackgroundColor = Color.White;
-            dgvProducts.BorderStyle = BorderStyle.FixedSingle;
-            dgvProducts.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-            dgvProducts.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dgvProducts.ColumnHeadersHeight = 34;
-            dgvProducts.Dock = DockStyle.Fill;
-            dgvProducts.EnableHeadersVisualStyles = false;
-            dgvProducts.Margin = new Padding(0, 0, 10, 0);
-            dgvProducts.MultiSelect = false;
-            dgvProducts.Name = "dgvProducts";
             dgvProducts.ReadOnly = true;
-            dgvProducts.RowHeadersVisible = false;
-            dgvProducts.RowTemplate.Height = 28;
-            dgvProducts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvProducts.Dock = DockStyle.Fill;
             dgvProducts.SelectionChanged += dgvProducts_SelectionChanged;
+            pnlGridCard.Controls.Add(dgvProducts);
 
-            // grpDetail
-            grpDetail.BackColor = Color.White;
-            grpDetail.Controls.Add(tlpDetail);
-            grpDetail.Dock = DockStyle.Fill;
-            grpDetail.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            grpDetail.Margin = new Padding(0);
-            grpDetail.Name = "grpDetail";
-            grpDetail.Padding = new Padding(12, 6, 12, 12);
-            grpDetail.Text = "Thông tin sản phẩm";
+            // Detail Card
+            pnlDetailCard.Dock = DockStyle.Fill;
+            pnlDetailCard.Margin = new Padding(0);
+            pnlDetailCard.Padding = new Padding(18, 16, 18, 16);
 
-            // tlpDetail
-            tlpDetail.AutoScroll = true;
-            tlpDetail.ColumnCount = 1;
-            tlpDetail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tlpDetail.Dock = DockStyle.Fill;
-            tlpDetail.Name = "tlpDetail";
-            int r = 0;
-            void Row(string caption, Control input)
+            var tlpDetail = new TableLayoutPanel
             {
-                tlpDetail.Controls.Add(MakeLabel(caption), 0, r++);
-                tlpDetail.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-                input.Dock = DockStyle.Top;
-                input.Font = new Font("Segoe UI", 10F);
-                tlpDetail.Controls.Add(input, 0, r++);
-                tlpDetail.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            }
-            Row("Mã sản phẩm", txtId);
-            Row("Mã vạch (Barcode)", txtBarcode);
-            Row("Tên sản phẩm", txtProductName);
-            Row("Đơn giá (đ)", nudPrice);
-            Row("Tồn kho", nudStock);
-            Row("Nhóm hàng", cboCategory);
-            tlpDetail.Controls.Add(tlpButtons, 0, r++);
-            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
-            tlpDetail.RowCount = r;
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 12,
+                BackColor = UiTheme.CardBg,
+                AutoScroll = true
+            };
+            tlpDetail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpDetail.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F)); // 0: Header
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // 1: lblId / lblBarcode
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // 2: txtId / txtBarcode
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // 3: lblProductName
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F)); // 4: txtProductName
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // 5: lblPrice / lblStock
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F)); // 6: nudPrice / nudStock
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F)); // 7: lblCategory
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F)); // 8: cboCategory
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F)); // 9: Add / Update
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F)); // 10: Delete / Clear
+            tlpDetail.RowStyles.Add(new RowStyle(SizeType.Percent, 100F)); // 11: Spacer hút khoảng trống thừa
 
-            txtId.Name = "txtId";
+            lblDetailTitle.Dock = DockStyle.Fill;
+            lblDetailTitle.Font = UiTheme.FontSection;
+            lblDetailTitle.ForeColor = UiTheme.TextPrimary;
+            lblDetailTitle.TextAlign = ContentAlignment.MiddleLeft;
+            tlpDetail.Controls.Add(lblDetailTitle, 0, 0);
+            tlpDetail.SetColumnSpan(lblDetailTitle, 2);
+
+            StyleFieldLabel(lblId);
+            StyleFieldLabel(lblBarcode);
+            tlpDetail.Controls.Add(lblId, 0, 1);
+            tlpDetail.Controls.Add(lblBarcode, 1, 1);
+
+            txtId.Dock = DockStyle.Fill;
             txtId.ReadOnly = true;
-            txtId.BackColor = Color.FromArgb(241, 245, 249);
-            txtBarcode.MaxLength = 50;
-            txtBarcode.Name = "txtBarcode";
-            txtProductName.MaxLength = 150;
-            txtProductName.Name = "txtProductName";
-            nudPrice.Maximum = 1_000_000_000;
-            nudPrice.Name = "nudPrice";
-            nudPrice.ThousandsSeparator = true;
+            txtId.Margin = new Padding(0, 2, 6, 4);
+            tlpDetail.Controls.Add(txtId, 0, 2);
+
+            txtBarcode.Dock = DockStyle.Fill;
+            txtBarcode.Margin = new Padding(6, 2, 0, 4);
+            tlpDetail.Controls.Add(txtBarcode, 1, 2);
+
+            StyleFieldLabel(lblProductName);
+            tlpDetail.Controls.Add(lblProductName, 0, 3);
+            tlpDetail.SetColumnSpan(lblProductName, 2);
+
+            txtProductName.Dock = DockStyle.Fill;
+            txtProductName.Margin = new Padding(0, 2, 0, 4);
+            tlpDetail.Controls.Add(txtProductName, 0, 4);
+            tlpDetail.SetColumnSpan(txtProductName, 2);
+
+            StyleFieldLabel(lblPrice);
+            StyleFieldLabel(lblStock);
+            tlpDetail.Controls.Add(lblPrice, 0, 5);
+            tlpDetail.Controls.Add(lblStock, 1, 5);
+
+            nudPrice.Dock = DockStyle.Top;
+            nudPrice.Font = UiTheme.FontInput;
+            nudPrice.Maximum = 1000000000;
             nudPrice.Increment = 1000;
-            nudStock.Maximum = 1_000_000;
-            nudStock.Name = "nudStock";
+            nudPrice.ThousandsSeparator = true;
+            nudPrice.TextAlign = HorizontalAlignment.Right;
+            nudPrice.Margin = new Padding(0, 4, 6, 4);
+            tlpDetail.Controls.Add(nudPrice, 0, 6);
+
+            nudStock.Dock = DockStyle.Top;
+            nudStock.Font = UiTheme.FontInput;
+            nudStock.Maximum = 1000000;
             nudStock.ThousandsSeparator = true;
-            cboCategory.DisplayMember = "CategoryName";
+            nudStock.TextAlign = HorizontalAlignment.Right;
+            nudStock.Margin = new Padding(6, 4, 0, 4);
+            tlpDetail.Controls.Add(nudStock, 1, 6);
+
+            StyleFieldLabel(lblCategory);
+            tlpDetail.Controls.Add(lblCategory, 0, 7);
+            tlpDetail.SetColumnSpan(lblCategory, 2);
+
+            cboCategory.Dock = DockStyle.Top;
             cboCategory.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboCategory.Name = "cboCategory";
+            cboCategory.DisplayMember = "CategoryName";
             cboCategory.ValueMember = "CategoryId";
+            cboCategory.Font = UiTheme.FontInput;
+            cboCategory.Margin = new Padding(0, 4, 0, 8);
+            tlpDetail.Controls.Add(cboCategory, 0, 8);
+            tlpDetail.SetColumnSpan(cboCategory, 2);
 
-            // tlpButtons
-            tlpButtons.ColumnCount = 4;
-            for (int i = 0; i < 4; i++) tlpButtons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-            tlpButtons.Controls.Add(btnAdd, 0, 0);
-            tlpButtons.Controls.Add(btnUpdate, 1, 0);
-            tlpButtons.Controls.Add(btnDelete, 2, 0);
-            tlpButtons.Controls.Add(btnClear, 3, 0);
-            tlpButtons.Dock = DockStyle.Fill;
-            tlpButtons.Margin = new Padding(0, 14, 0, 0);
-            tlpButtons.Name = "tlpButtons";
-            tlpButtons.RowCount = 1;
-            tlpButtons.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            btnAdd.Dock = DockStyle.Fill;
+            btnAdd.Margin = new Padding(0, 6, 6, 4);
+            btnAdd.Click += btnAdd_Click;
+            tlpDetail.Controls.Add(btnAdd, 0, 9);
 
-            // FormProductManagement (Z-order: Fill trước, Top sau)
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(244, 245, 247);
-            ClientSize = new Size(1040, 640);
-            Controls.Add(tlpBody);
-            Controls.Add(pnlFilter);
+            btnUpdate.Dock = DockStyle.Fill;
+            btnUpdate.Margin = new Padding(6, 6, 0, 4);
+            btnUpdate.Click += btnUpdate_Click;
+            tlpDetail.Controls.Add(btnUpdate, 1, 9);
+
+            btnDelete.Dock = DockStyle.Fill;
+            btnDelete.Margin = new Padding(0, 4, 6, 4);
+            btnDelete.Click += btnDelete_Click;
+            tlpDetail.Controls.Add(btnDelete, 0, 10);
+
+            btnClear.Dock = DockStyle.Fill;
+            btnClear.Margin = new Padding(6, 4, 0, 4);
+            btnClear.Click += btnClear_Click;
+            tlpDetail.Controls.Add(btnClear, 1, 10);
+
+            pnlDetailCard.Controls.Add(tlpDetail);
+
+            // FormProductManagement
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = UiTheme.WorkspaceBg;
+            ClientSize = new Size(1180, 650);
+            Controls.Add(tlpRoot);
+            Font = UiTheme.FontBody;
             Name = "FormProductManagement";
-            Text = "Quản lý Sản phẩm";
+            Text = "Quản lý sản phẩm";
             Load += FormProductManagement_Load;
 
-            ((System.ComponentModel.ISupportInitialize)nudStock).EndInit();
-            ((System.ComponentModel.ISupportInitialize)nudPrice).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvProducts).EndInit();
-            tlpButtons.ResumeLayout(false);
-            tlpDetail.ResumeLayout(false);
-            tlpDetail.PerformLayout();
-            grpDetail.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)nudPrice).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudStock).EndInit();
+            pnlDetailCard.ResumeLayout(false);
+            pnlGridCard.ResumeLayout(false);
             tlpBody.ResumeLayout(false);
-            pnlFilter.ResumeLayout(false);
-            pnlFilter.PerformLayout();
+            pnlToolbar.ResumeLayout(false);
+            tlpRoot.ResumeLayout(false);
             ResumeLayout(false);
         }
 
-        private FlowLayoutPanel pnlFilter = null!;
-        private TextBox txtSearchBarcode = null!;
-        private ComboBox cboFilterCategory = null!;
-        private Button btnSearch = null!;
-        private Button btnLoad = null!;
+        private static void StyleFieldLabel(Label lbl)
+        {
+            lbl.Dock = DockStyle.Fill;
+            lbl.Font = UiTheme.FontLabel;
+            lbl.ForeColor = UiTheme.TextSecondary;
+            lbl.TextAlign = ContentAlignment.BottomLeft;
+        }
+
+        private TableLayoutPanel tlpRoot = null!;
+        private RoundedPanel pnlToolbar = null!;
         private TableLayoutPanel tlpBody = null!;
+        private RoundedPanel pnlGridCard = null!;
+        private RoundedPanel pnlDetailCard = null!;
+
+        private Label lblTitle = null!;
+        private RoundedTextBox txtSearchBarcode = null!;
+        private ComboBox cboFilterCategory = null!;
+        private RoundedButton btnSearch = null!;
+        private RoundedButton btnLoad = null!;
+
         private DataGridView dgvProducts = null!;
-        private GroupBox grpDetail = null!;
-        private TableLayoutPanel tlpDetail = null!;
-        private TextBox txtId = null!;
-        private TextBox txtBarcode = null!;
-        private TextBox txtProductName = null!;
+
+        private Label lblDetailTitle = null!;
+        private Label lblId = null!;
+        private RoundedTextBox txtId = null!;
+        private Label lblBarcode = null!;
+        private RoundedTextBox txtBarcode = null!;
+        private Label lblProductName = null!;
+        private RoundedTextBox txtProductName = null!;
+        private Label lblPrice = null!;
         private NumericUpDown nudPrice = null!;
+        private Label lblStock = null!;
         private NumericUpDown nudStock = null!;
+        private Label lblCategory = null!;
         private ComboBox cboCategory = null!;
-        private TableLayoutPanel tlpButtons = null!;
-        private Button btnAdd = null!;
-        private Button btnUpdate = null!;
-        private Button btnDelete = null!;
-        private Button btnClear = null!;
+
+        private RoundedButton btnAdd = null!;
+        private RoundedButton btnUpdate = null!;
+        private RoundedButton btnDelete = null!;
+        private RoundedButton btnClear = null!;
     }
 }

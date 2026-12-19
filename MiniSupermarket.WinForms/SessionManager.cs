@@ -67,7 +67,7 @@ namespace MiniSupermarket.WinForms
             LastErrorMessage = ExtractMessage(json);
             if (string.IsNullOrWhiteSpace(LastErrorMessage))
             {
-                LastErrorMessage = "Sai tài khoản hoặc mật khẩu!";
+                LastErrorMessage = AppLanguage.T("err.invalid_credentials");
             }
 
             return false;
@@ -81,9 +81,9 @@ namespace MiniSupermarket.WinForms
 
             return response.StatusCode switch
             {
-                System.Net.HttpStatusCode.Unauthorized => "Phiên làm việc hết hạn hoặc chưa đăng nhập!",
-                System.Net.HttpStatusCode.Forbidden => "Bạn không có quyền thực hiện thao tác này!",
-                _ => $"Lỗi từ Server (HTTP {(int)response.StatusCode})."
+                System.Net.HttpStatusCode.Unauthorized => AppLanguage.T("err.session_expired"),
+                System.Net.HttpStatusCode.Forbidden => AppLanguage.T("err.denied"),
+                _ => AppLanguage.T("err.unexpected")
             };
         }
 

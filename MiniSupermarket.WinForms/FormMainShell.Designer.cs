@@ -1,3 +1,5 @@
+using System.Drawing.Drawing2D;
+
 namespace MiniSupermarket.WinForms
 {
     partial class FormMainShell
@@ -13,179 +15,197 @@ namespace MiniSupermarket.WinForms
             base.Dispose(disposing);
         }
 
-        private static Button CreateMenuButton(string name, string text)
-        {
-            var btn = new Button
-            {
-                Name = name,
-                Text = text,
-                FlatStyle = FlatStyle.Flat,
-                Height = 45,
-                Width = 230,
-                Margin = new Padding(0),
-                ForeColor = Color.White,
-                BackColor = Color.FromArgb(24, 30, 48),
-                Font = new Font("Segoe UI", 10.5F),
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(14, 0, 0, 0),
-                Cursor = Cursors.Hand,
-                UseVisualStyleBackColor = false
-            };
-            btn.FlatAppearance.BorderSize = 0;
-            return btn;
-        }
-
         private void InitializeComponent()
         {
+            panelTopCommand = new Panel();
+            pnlBrand = new Panel();
+            flowTabs = new FlowLayoutPanel();
+            pnlRightBar = new FlowLayoutPanel();
+            pnlClockPill = new RoundedPanel();
+            lblClockTime = new Label();
+            lblClockDate = new Label();
+            pnlStaffInfo = new Panel();
+            lblStaffName = new Label();
+            lblStaffRole = new Label();
+            btnLang = new LanguageToggleButton();
+            btnLogout = UiTheme.CreateSecondaryButton("Đăng xuất");
             panelMainContent = new Panel();
-            panelTopHeader = new Panel();
-            lblTitle = new Label();
-            lblUserInfo = new Label();
-            panelSidebar = new Panel();
-            flowMenu = new FlowLayoutPanel();
-            lblLogo = new Label();
-            panelUserFooter = new Panel();
-            btnLogout = new Button();
-            btnPOS = CreateMenuButton("btnPOS", "🛒  Bán hàng (POS)");
-            btnCategory = CreateMenuButton("btnCategory", "📁  Quản lý Danh mục");
-            btnProduct = CreateMenuButton("btnProduct", "📦  Quản lý Sản phẩm");
-            btnCustomer = CreateMenuButton("btnCustomer", "👥  Quản lý Khách hàng");
-            btnReports = CreateMenuButton("btnReports", "📊  Báo cáo Doanh thu");
-            btnUserManage = CreateMenuButton("btnUserManage", "🛡  Quản trị Tài khoản");
 
-            panelTopHeader.SuspendLayout();
-            panelSidebar.SuspendLayout();
-            panelUserFooter.SuspendLayout();
-            flowMenu.SuspendLayout();
+            btnPOS = new NavTabButton { Name = "btnPOS", IconGlyph = "\uE7BF", Text = "Bán hàng" };
+            btnProduct = new NavTabButton { Name = "btnProduct", IconGlyph = "\uE7B8", Text = "Sản phẩm" };
+            btnCategory = new NavTabButton { Name = "btnCategory", IconGlyph = "\uE8B7", Text = "Nhóm hàng" };
+            btnCustomer = new NavTabButton { Name = "btnCustomer", IconGlyph = "\uE716", Text = "Khách hàng" };
+            btnUserManage = new NavTabButton { Name = "btnUserManage", IconGlyph = "\uE77B", Text = "Nhân viên" };
+            btnReports = new NavTabButton { Name = "btnReports", IconGlyph = "\uE9D2", Text = "Báo cáo" };
+
+            panelTopCommand.SuspendLayout();
+            flowTabs.SuspendLayout();
+            pnlRightBar.SuspendLayout();
+            pnlClockPill.SuspendLayout();
+            pnlStaffInfo.SuspendLayout();
             SuspendLayout();
 
-            // panelMainContent
-            panelMainContent.BackColor = Color.FromArgb(244, 245, 247);
-            panelMainContent.Dock = DockStyle.Fill;
-            panelMainContent.Name = "panelMainContent";
-            panelMainContent.TabIndex = 0;
+            // Top Command Bar (Height = 68px, nền trắng, viền đáy #E5E7EB)
+            panelTopCommand.BackColor = UiTheme.CardBg;
+            panelTopCommand.Dock = DockStyle.Top;
+            panelTopCommand.Height = 68;
+            panelTopCommand.Padding = new Padding(16, 0, 16, 1);
+            panelTopCommand.Paint += panelTopCommand_Paint;
 
-            // panelTopHeader
-            panelTopHeader.BackColor = Color.White;
-            panelTopHeader.Controls.Add(lblTitle);
-            panelTopHeader.Controls.Add(lblUserInfo);
-            panelTopHeader.Dock = DockStyle.Top;
-            panelTopHeader.Height = 60;
-            panelTopHeader.Name = "panelTopHeader";
-            panelTopHeader.TabIndex = 1;
+            // Left: Bộ nhận diện thương hiệu (huy hiệu vector + SIÊU THỊ MINI / Bán lẻ & Kho hàng)
+            pnlBrand.Dock = DockStyle.Left;
+            pnlBrand.Width = 228;
+            pnlBrand.Padding = new Padding(0, 0, 8, 0);
+            pnlBrand.BackColor = UiTheme.CardBg;
+            UiTheme.EnableDoubleBuffering(pnlBrand);
+            pnlBrand.Paint += pnlBrand_Paint;
 
-            // lblTitle
-            lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(30, 41, 59);
-            lblTitle.Location = new Point(20, 15);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Text = "Trang chủ";
-
-            // lblUserInfo
-            lblUserInfo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblUserInfo.AutoSize = true;
-            lblUserInfo.Font = new Font("Segoe UI", 10F);
-            lblUserInfo.ForeColor = Color.FromArgb(71, 85, 105);
-            lblUserInfo.Location = new Point(700, 20);
-            lblUserInfo.Name = "lblUserInfo";
-            lblUserInfo.Text = "Nhân viên:";
-
-            // panelSidebar
-            panelSidebar.BackColor = Color.FromArgb(24, 30, 48);
-            panelSidebar.Controls.Add(flowMenu);
-            panelSidebar.Controls.Add(lblLogo);
-            panelSidebar.Controls.Add(panelUserFooter);
-            panelSidebar.Dock = DockStyle.Left;
-            panelSidebar.Name = "panelSidebar";
-            panelSidebar.Width = 230;
-            panelSidebar.TabIndex = 2;
-
-            // lblLogo
-            lblLogo.BackColor = Color.FromArgb(24, 30, 48);
-            lblLogo.Dock = DockStyle.Top;
-            lblLogo.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            lblLogo.ForeColor = Color.White;
-            lblLogo.Height = 60;
-            lblLogo.Name = "lblLogo";
-            lblLogo.Text = "🛒 MiniMart POS";
-            lblLogo.TextAlign = ContentAlignment.MiddleCenter;
-
-            // flowMenu: các nút bị ẩn (Visible = false) tự động được dồn lên đầu
-            flowMenu.BackColor = Color.FromArgb(24, 30, 48);
-            flowMenu.Controls.Add(btnPOS);
-            flowMenu.Controls.Add(btnCategory);
-            flowMenu.Controls.Add(btnProduct);
-            flowMenu.Controls.Add(btnCustomer);
-            flowMenu.Controls.Add(btnReports);
-            flowMenu.Controls.Add(btnUserManage);
-            flowMenu.Dock = DockStyle.Fill;
-            flowMenu.FlowDirection = FlowDirection.TopDown;
-            flowMenu.Name = "flowMenu";
-            flowMenu.WrapContents = false;
-
-            // panelUserFooter
-            panelUserFooter.BackColor = Color.FromArgb(24, 30, 48);
-            panelUserFooter.Controls.Add(btnLogout);
-            panelUserFooter.Dock = DockStyle.Bottom;
-            panelUserFooter.Height = 60;
-            panelUserFooter.Name = "panelUserFooter";
-
-            // btnLogout
-            btnLogout.BackColor = Color.FromArgb(185, 28, 28);
-            btnLogout.Cursor = Cursors.Hand;
-            btnLogout.Dock = DockStyle.Fill;
-            btnLogout.FlatAppearance.BorderSize = 0;
-            btnLogout.FlatStyle = FlatStyle.Flat;
-            btnLogout.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-            btnLogout.ForeColor = Color.White;
-            btnLogout.Name = "btnLogout";
-            btnLogout.Text = "🚪 Đăng xuất";
-            btnLogout.UseVisualStyleBackColor = false;
-            btnLogout.Click += btnLogout_Click;
+            // Center: Horizontal Nav Tabs
+            flowTabs.Dock = DockStyle.Fill;
+            flowTabs.BackColor = UiTheme.CardBg;
+            flowTabs.FlowDirection = FlowDirection.LeftToRight;
+            flowTabs.WrapContents = false;
+            flowTabs.Padding = new Padding(12, 0, 0, 0);
+            foreach (var tab in new[] { btnPOS, btnProduct, btnCategory, btnCustomer, btnUserManage, btnReports })
+            {
+                tab.Height = 67;
+                tab.Width = 110;
+                tab.Margin = new Padding(2, 0, 2, 0);
+                flowTabs.Controls.Add(tab);
+            }
 
             btnPOS.Click += btnPOS_Click;
-            btnCategory.Click += btnCategory_Click;
             btnProduct.Click += btnProduct_Click;
+            btnCategory.Click += btnCategory_Click;
             btnCustomer.Click += btnCustomer_Click;
-            btnReports.Click += btnReports_Click;
             btnUserManage.Click += btnUserManage_Click;
+            btnReports.Click += btnReports_Click;
 
-            // FormMainShell - Z-Order: Fill -> Top -> Left
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1280, 720);
+            // Right: Clock pill + Staff info + VI|EN + Logout
+            pnlRightBar.Dock = DockStyle.Right;
+            pnlRightBar.AutoSize = true;
+            pnlRightBar.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            pnlRightBar.BackColor = UiTheme.CardBg;
+            pnlRightBar.FlowDirection = FlowDirection.LeftToRight;
+            pnlRightBar.WrapContents = false;
+            pnlRightBar.Padding = new Padding(8, 12, 0, 12);
+
+            // Clock Pill (#FFF4E6)
+            pnlClockPill.CardColor = UiTheme.AccentSoft;
+            pnlClockPill.BorderColor = Color.FromArgb(253, 230, 200);
+            pnlClockPill.CornerRadius = 8;
+            pnlClockPill.Size = new Size(76, 42);
+            pnlClockPill.Margin = new Padding(0, 0, 12, 0);
+            pnlClockPill.Padding = new Padding(6, 3, 6, 3);
+
+            lblClockTime.Dock = DockStyle.Top;
+            lblClockTime.Height = 20;
+            lblClockTime.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblClockTime.ForeColor = UiTheme.AccentText;
+            lblClockTime.TextAlign = ContentAlignment.MiddleCenter;
+            lblClockTime.BackColor = Color.Transparent;
+
+            lblClockDate.Dock = DockStyle.Fill;
+            lblClockDate.Font = new Font("Segoe UI", 8F, FontStyle.Regular);
+            lblClockDate.ForeColor = UiTheme.AccentText;
+            lblClockDate.TextAlign = ContentAlignment.MiddleCenter;
+            lblClockDate.BackColor = Color.Transparent;
+
+            pnlClockPill.Controls.Add(lblClockDate);
+            pnlClockPill.Controls.Add(lblClockTime);
+
+            // Staff info
+            pnlStaffInfo.BackColor = UiTheme.CardBg;
+            pnlStaffInfo.Size = new Size(150, 42);
+            pnlStaffInfo.Margin = new Padding(0, 0, 10, 0);
+
+            lblStaffName.Dock = DockStyle.Top;
+            lblStaffName.Height = 21;
+            lblStaffName.Font = new Font("Segoe UI", 9.2F, FontStyle.Bold);
+            lblStaffName.ForeColor = UiTheme.TextPrimary;
+            lblStaffName.TextAlign = ContentAlignment.BottomRight;
+            lblStaffName.AutoEllipsis = true;
+
+            lblStaffRole.Dock = DockStyle.Fill;
+            lblStaffRole.Font = new Font("Segoe UI", 8.2F, FontStyle.Regular);
+            lblStaffRole.ForeColor = UiTheme.TextSecondary;
+            lblStaffRole.TextAlign = ContentAlignment.TopRight;
+            lblStaffRole.AutoEllipsis = true;
+
+            pnlStaffInfo.Controls.Add(lblStaffRole);
+            pnlStaffInfo.Controls.Add(lblStaffName);
+
+            // Language toggle
+            btnLang.Margin = new Padding(0, 6, 10, 0);
+
+            // Logout button
+            btnLogout.Size = new Size(94, 34);
+            btnLogout.Margin = new Padding(0, 4, 0, 0);
+            btnLogout.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnLogout.TextColor = UiTheme.DangerText;
+            btnLogout.BorderColor = Color.FromArgb(254, 202, 202);
+            btnLogout.FillColor = UiTheme.DangerBg;
+            btnLogout.HoverColor = Color.FromArgb(254, 226, 226);
+            btnLogout.Click += btnLogout_Click;
+
+            pnlRightBar.Controls.Add(pnlClockPill);
+            pnlRightBar.Controls.Add(pnlStaffInfo);
+            pnlRightBar.Controls.Add(btnLang);
+            pnlRightBar.Controls.Add(btnLogout);
+
+            // Z-order inside panelTopCommand: Fill -> Left -> Right
+            panelTopCommand.Controls.Add(flowTabs);
+            panelTopCommand.Controls.Add(pnlBrand);
+            panelTopCommand.Controls.Add(pnlRightBar);
+
+            // Workspace Main Content (DoubleBuffered chống nháy trắng khi chuyển tab)
+            panelMainContent.BackColor = UiTheme.WorkspaceBg;
+            panelMainContent.Dock = DockStyle.Fill;
+            panelMainContent.Padding = new Padding(16);
+            panelMainContent.Name = "panelMainContent";
+            UiTheme.EnableDoubleBuffering(panelMainContent);
+
+            // FormMainShell
+            AutoScaleMode = AutoScaleMode.Dpi;
+            DoubleBuffered = true;
+            BackColor = UiTheme.WorkspaceBg;
+            ClientSize = new Size(1400, 760);
+            MinimumSize = new Size(1260, 640);
             Controls.Add(panelMainContent);
-            Controls.Add(panelTopHeader);
-            Controls.Add(panelSidebar);
-            MinimumSize = new Size(1024, 600);
+            Controls.Add(panelTopCommand);
+            Font = UiTheme.FontBody;
             Name = "FormMainShell";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Hệ thống Quản lý Bán lẻ & Tồn kho Siêu thị Mini";
+            Text = "Siêu thị Mini — Quản lý Bán lẻ";
             Load += FormMainShell_Load;
 
-            flowMenu.ResumeLayout(false);
-            panelUserFooter.ResumeLayout(false);
-            panelSidebar.ResumeLayout(false);
-            panelTopHeader.ResumeLayout(false);
-            panelTopHeader.PerformLayout();
+            pnlStaffInfo.ResumeLayout(false);
+            pnlClockPill.ResumeLayout(false);
+            pnlRightBar.ResumeLayout(false);
+            flowTabs.ResumeLayout(false);
+            panelTopCommand.ResumeLayout(false);
             ResumeLayout(false);
         }
 
+        private Panel panelTopCommand = null!;
+        private Panel pnlBrand = null!;
+        private FlowLayoutPanel flowTabs = null!;
+        private FlowLayoutPanel pnlRightBar = null!;
+        private RoundedPanel pnlClockPill = null!;
+        private Label lblClockTime = null!;
+        private Label lblClockDate = null!;
+        private Panel pnlStaffInfo = null!;
+        private Label lblStaffName = null!;
+        private Label lblStaffRole = null!;
+        private LanguageToggleButton btnLang = null!;
+        private RoundedButton btnLogout = null!;
         private Panel panelMainContent = null!;
-        private Panel panelTopHeader = null!;
-        private Label lblTitle = null!;
-        private Label lblUserInfo = null!;
-        private Panel panelSidebar = null!;
-        private FlowLayoutPanel flowMenu = null!;
-        private Label lblLogo = null!;
-        private Panel panelUserFooter = null!;
-        private Button btnLogout = null!;
-        private Button btnPOS = null!;
-        private Button btnCategory = null!;
-        private Button btnProduct = null!;
-        private Button btnCustomer = null!;
-        private Button btnReports = null!;
-        private Button btnUserManage = null!;
+
+        private NavTabButton btnPOS = null!;
+        private NavTabButton btnProduct = null!;
+        private NavTabButton btnCategory = null!;
+        private NavTabButton btnCustomer = null!;
+        private NavTabButton btnUserManage = null!;
+        private NavTabButton btnReports = null!;
     }
 }
