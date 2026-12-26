@@ -154,6 +154,7 @@ namespace MiniSupermarket.WinForms
             lblCatalogHint.Font = UiTheme.FontSmall;
             lblCatalogHint.ForeColor = UiTheme.TextSecondary;
             lblCatalogHint.TextAlign = ContentAlignment.TopLeft;
+            lblCatalogHint.UseMnemonic = false;
             tlpCatalog.Controls.Add(lblCatalogHint, 0, 1);
 
             UiTheme.StyleDataGridView(dgvCatalog);
@@ -162,6 +163,7 @@ namespace MiniSupermarket.WinForms
             dgvCatalog.Dock = DockStyle.Fill;
             dgvCatalog.Margin = new Padding(0, 8, 0, 0);
             dgvCatalog.CellDoubleClick += dgvCatalog_CellDoubleClick;
+            dgvCatalog.KeyDown += dgvCatalog_KeyDown;
             tlpCatalog.Controls.Add(dgvCatalog, 0, 2);
 
             pnlCatalogCard.Controls.Add(tlpCatalog);
@@ -250,6 +252,7 @@ namespace MiniSupermarket.WinForms
             lblCustomerName.ForeColor = UiTheme.InfoText;
             lblCustomerName.TextAlign = ContentAlignment.MiddleLeft;
             lblCustomerName.AutoEllipsis = true;
+            lblCustomerName.UseMnemonic = false;
             tlpCust.Controls.Add(lblCustomerName, 0, 2);
             tlpInvoice.Controls.Add(tlpCust, 0, 2);
 

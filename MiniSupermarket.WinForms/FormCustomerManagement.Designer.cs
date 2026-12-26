@@ -106,11 +106,11 @@ namespace MiniSupermarket.WinForms
 
             pnlToolbar.Controls.Add(tlpBar);
 
-            // Body: 64% Grid / 36% Detail
+            // Body: 66% Grid / 34% Detail
             tlpBody.Dock = DockStyle.Fill;
             tlpBody.ColumnCount = 2;
-            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64F));
-            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36F));
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 66F));
+            tlpBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
             tlpBody.RowCount = 1;
             tlpBody.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tlpBody.BackColor = UiTheme.WorkspaceBg;

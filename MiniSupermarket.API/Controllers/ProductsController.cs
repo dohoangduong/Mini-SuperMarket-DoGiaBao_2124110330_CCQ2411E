@@ -76,7 +76,7 @@ namespace MiniSupermarket.API.Controllers
 
             if (!await _context.Categories.AnyAsync(c => c.CategoryId == newProduct.CategoryId))
             {
-                return BadRequest(new { message = "Nhóm hàng (CategoryId) không tồn tại!" });
+                return BadRequest(new { message = "Nhóm hàng đã chọn không tồn tại!" });
             }
 
             if (newProduct.Price < 0 || newProduct.StockQuantity < 0)
@@ -112,7 +112,7 @@ namespace MiniSupermarket.API.Controllers
 
             if (!await _context.Categories.AnyAsync(c => c.CategoryId == dto.CategoryId))
             {
-                return BadRequest(new { message = "Nhóm hàng (CategoryId) không tồn tại!" });
+                return BadRequest(new { message = "Nhóm hàng đã chọn không tồn tại!" });
             }
 
             if (dto.Price < 0 || dto.StockQuantity < 0)

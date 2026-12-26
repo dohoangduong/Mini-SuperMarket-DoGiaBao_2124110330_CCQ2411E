@@ -19,6 +19,10 @@ namespace MiniSupermarket.WinForms
         {
             panelTopCommand = new Panel();
             pnlBrand = new Panel();
+            pnlBrandBadge = new Panel();
+            pnlBrandText = new Panel();
+            lblBrandTitle = new Label();
+            lblBrandSubtitle = new Label();
             flowTabs = new FlowLayoutPanel();
             pnlRightBar = new FlowLayoutPanel();
             pnlClockPill = new RoundedPanel();
@@ -39,6 +43,8 @@ namespace MiniSupermarket.WinForms
             btnReports = new NavTabButton { Name = "btnReports", IconGlyph = "\uE9D2", Text = "Báo cáo" };
 
             panelTopCommand.SuspendLayout();
+            pnlBrand.SuspendLayout();
+            pnlBrandText.SuspendLayout();
             flowTabs.SuspendLayout();
             pnlRightBar.SuspendLayout();
             pnlClockPill.SuspendLayout();
@@ -54,22 +60,53 @@ namespace MiniSupermarket.WinForms
 
             // Left: Bộ nhận diện thương hiệu (huy hiệu vector + SIÊU THỊ MINI / Bán lẻ & Kho hàng)
             pnlBrand.Dock = DockStyle.Left;
-            pnlBrand.Width = 228;
-            pnlBrand.Padding = new Padding(0, 0, 8, 0);
+            pnlBrand.Width = 216;
+            pnlBrand.Padding = new Padding(4, 12, 8, 12);
             pnlBrand.BackColor = UiTheme.CardBg;
             UiTheme.EnableDoubleBuffering(pnlBrand);
-            pnlBrand.Paint += pnlBrand_Paint;
+
+            pnlBrandBadge.Dock = DockStyle.Left;
+            pnlBrandBadge.Width = 42;
+            pnlBrandBadge.BackColor = UiTheme.CardBg;
+            UiTheme.EnableDoubleBuffering(pnlBrandBadge);
+            pnlBrandBadge.Paint += pnlBrandBadge_Paint;
+
+            pnlBrandText.Dock = DockStyle.Fill;
+            pnlBrandText.Padding = new Padding(10, 2, 0, 2);
+            pnlBrandText.BackColor = UiTheme.CardBg;
+
+            lblBrandTitle.Dock = DockStyle.Top;
+            lblBrandTitle.Height = 20;
+            lblBrandTitle.Font = new Font("Segoe UI", 10.2F, FontStyle.Bold);
+            lblBrandTitle.ForeColor = UiTheme.TextPrimary;
+            lblBrandTitle.TextAlign = ContentAlignment.BottomLeft;
+            lblBrandTitle.AutoEllipsis = true;
+            lblBrandTitle.UseMnemonic = false;
+            lblBrandTitle.Text = "SIÊU THỊ MINI";
+
+            lblBrandSubtitle.Dock = DockStyle.Fill;
+            lblBrandSubtitle.Font = new Font("Segoe UI", 8F, FontStyle.Regular);
+            lblBrandSubtitle.ForeColor = UiTheme.TextSecondary;
+            lblBrandSubtitle.TextAlign = ContentAlignment.TopLeft;
+            lblBrandSubtitle.AutoEllipsis = true;
+            lblBrandSubtitle.UseMnemonic = false;
+            lblBrandSubtitle.Text = "Bán lẻ & Kho hàng";
+
+            pnlBrandText.Controls.Add(lblBrandSubtitle);
+            pnlBrandText.Controls.Add(lblBrandTitle);
+            pnlBrand.Controls.Add(pnlBrandText);
+            pnlBrand.Controls.Add(pnlBrandBadge);
 
             // Center: Horizontal Nav Tabs
             flowTabs.Dock = DockStyle.Fill;
             flowTabs.BackColor = UiTheme.CardBg;
             flowTabs.FlowDirection = FlowDirection.LeftToRight;
             flowTabs.WrapContents = false;
-            flowTabs.Padding = new Padding(12, 0, 0, 0);
+            flowTabs.Padding = new Padding(8, 0, 0, 0);
             foreach (var tab in new[] { btnPOS, btnProduct, btnCategory, btnCustomer, btnUserManage, btnReports })
             {
                 tab.Height = 67;
-                tab.Width = 110;
+                tab.Width = 98;
                 tab.Margin = new Padding(2, 0, 2, 0);
                 flowTabs.Controls.Add(tab);
             }
@@ -116,7 +153,7 @@ namespace MiniSupermarket.WinForms
 
             // Staff info
             pnlStaffInfo.BackColor = UiTheme.CardBg;
-            pnlStaffInfo.Size = new Size(150, 42);
+            pnlStaffInfo.Size = new Size(136, 42);
             pnlStaffInfo.Margin = new Padding(0, 0, 10, 0);
 
             lblStaffName.Dock = DockStyle.Top;
@@ -125,12 +162,14 @@ namespace MiniSupermarket.WinForms
             lblStaffName.ForeColor = UiTheme.TextPrimary;
             lblStaffName.TextAlign = ContentAlignment.BottomRight;
             lblStaffName.AutoEllipsis = true;
+            lblStaffName.UseMnemonic = false;
 
             lblStaffRole.Dock = DockStyle.Fill;
             lblStaffRole.Font = new Font("Segoe UI", 8.2F, FontStyle.Regular);
             lblStaffRole.ForeColor = UiTheme.TextSecondary;
             lblStaffRole.TextAlign = ContentAlignment.TopRight;
             lblStaffRole.AutoEllipsis = true;
+            lblStaffRole.UseMnemonic = false;
 
             pnlStaffInfo.Controls.Add(lblStaffRole);
             pnlStaffInfo.Controls.Add(lblStaffName);
@@ -182,6 +221,8 @@ namespace MiniSupermarket.WinForms
             pnlStaffInfo.ResumeLayout(false);
             pnlClockPill.ResumeLayout(false);
             pnlRightBar.ResumeLayout(false);
+            pnlBrandText.ResumeLayout(false);
+            pnlBrand.ResumeLayout(false);
             flowTabs.ResumeLayout(false);
             panelTopCommand.ResumeLayout(false);
             ResumeLayout(false);
@@ -189,6 +230,10 @@ namespace MiniSupermarket.WinForms
 
         private Panel panelTopCommand = null!;
         private Panel pnlBrand = null!;
+        private Panel pnlBrandBadge = null!;
+        private Panel pnlBrandText = null!;
+        private Label lblBrandTitle = null!;
+        private Label lblBrandSubtitle = null!;
         private FlowLayoutPanel flowTabs = null!;
         private FlowLayoutPanel pnlRightBar = null!;
         private RoundedPanel pnlClockPill = null!;

@@ -164,7 +164,7 @@ namespace MiniSupermarket.API.Controllers
                 .OrderByDescending(x => x.Qty)
                 .FirstOrDefaultAsync();
 
-            var orderList = await orders
+            var rawOrders = await orders
                 .OrderByDescending(o => o.OrderDate)
                 .ThenByDescending(o => o.OrderId)
                 .Select(o => new
@@ -176,8 +176,10 @@ namespace MiniSupermarket.API.Controllers
                     ItemCount = o.OrderDetails!.Sum(od => od.Quantity),
                     TotalAmount = o.TotalAmount,
                     Status = o.Status,
-                    Items = o.OrderDetails!.Select(od => new
+                    Details = o.OrderDetails!.Select(od => new
                     {
+                        OrderDetailId = od.OrderDetailId,
+                        ProductId = od.ProductId,
                         ProductName = od.Product != null ? od.Product.ProductName : "Sản phẩm",
                         Quantity = od.Quantity,
                         UnitPrice = od.UnitPrice,
@@ -185,6 +187,19 @@ namespace MiniSupermarket.API.Controllers
                     }).ToList()
                 })
                 .ToListAsync();
+
+            var orderList = rawOrders.Select(o => new
+            {
+                o.OrderId,
+                o.OrderDate,
+                o.CashierName,
+                o.CustomerName,
+                o.ItemCount,
+                o.TotalAmount,
+                o.Status,
+                OrderDetails = o.Details,
+                Items = o.Details
+            }).ToList();
 
             return Ok(new
             {

@@ -20,18 +20,64 @@ namespace MiniSupermarket.WinForms
 
         private async void FormCustomerManagement_Load(object? sender, EventArgs e)
         {
+            float dpiScale = DeviceDpi > 0 ? DeviceDpi / 96F : 1F;
             dgvCustomers.Columns.Clear();
-            dgvCustomers.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
-            dgvCustomers.ColumnHeadersHeight = 42;
-            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "CustomerId", DataPropertyName = "CustomerId", HeaderText = AppLanguage.T("cust.id"), FillWeight = 7 });
-            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "CustomerName", DataPropertyName = "CustomerName", HeaderText = AppLanguage.T("cust.name"), FillWeight = 23 });
-            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "PhoneNumber", DataPropertyName = "PhoneNumber", HeaderText = AppLanguage.T("cust.phone"), FillWeight = 16 });
-            var colPoints = new DataGridViewTextBoxColumn { Name = "RewardPoints", DataPropertyName = "RewardPoints", HeaderText = AppLanguage.T("cust.points"), FillWeight = 9 };
+            dgvCustomers.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 4, 6, 4);
+            dgvCustomers.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvCustomers.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvCustomers.ColumnHeadersHeight = Math.Max(54, (int)Math.Ceiling(54 * dpiScale));
+
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "CustomerId",
+                DataPropertyName = "CustomerId",
+                HeaderText = AppLanguage.T("cust.id"),
+                FillWeight = 10,
+                MinimumWidth = 68
+            });
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "CustomerName",
+                DataPropertyName = "CustomerName",
+                HeaderText = AppLanguage.T("cust.name"),
+                FillWeight = 20,
+                MinimumWidth = 120
+            });
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "PhoneNumber",
+                DataPropertyName = "PhoneNumber",
+                HeaderText = AppLanguage.T("cust.phone"),
+                FillWeight = 15,
+                MinimumWidth = 105
+            });
+            var colPoints = new DataGridViewTextBoxColumn
+            {
+                Name = "RewardPoints",
+                DataPropertyName = "RewardPoints",
+                HeaderText = AppLanguage.T("cust.points"),
+                FillWeight = 13,
+                MinimumWidth = 92
+            };
             colPoints.DefaultCellStyle.Format = "N0";
             colPoints.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             dgvCustomers.Columns.Add(colPoints);
-            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "MembershipRank", DataPropertyName = "MembershipRank", HeaderText = AppLanguage.T("cust.rank"), FillWeight = 12 });
-            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn { Name = "Address", DataPropertyName = "Address", HeaderText = AppLanguage.T("cust.address"), FillWeight = 33 });
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "MembershipRank",
+                DataPropertyName = "MembershipRank",
+                HeaderText = AppLanguage.T("cust.rank"),
+                FillWeight = 16,
+                MinimumWidth = 110
+            });
+            dgvCustomers.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Address",
+                DataPropertyName = "Address",
+                HeaderText = AppLanguage.T("cust.address"),
+                FillWeight = 26,
+                MinimumWidth = 180
+            });
 
             bool isAdmin = string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase);
             btnDelete.IsDenied = !isAdmin;

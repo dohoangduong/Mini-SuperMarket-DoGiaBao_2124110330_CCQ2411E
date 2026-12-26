@@ -54,7 +54,7 @@ namespace MiniSupermarket.WinForms
                     tagFont,
                     new Rectangle(padX, y, pnlLeft.Width - padX * 2, 42),
                     Color.FromArgb(182, 192, 204),
-                    TextFormatFlags.Left | TextFormatFlags.WordBreak);
+                    TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
             }
             y += 56;
 
