@@ -128,6 +128,7 @@ namespace MiniSupermarket.WinForms
             lblSubtitle.Font = UiTheme.FontBody;
             lblSubtitle.ForeColor = UiTheme.TextSecondary;
             lblSubtitle.TextAlign = ContentAlignment.TopLeft;
+            lblSubtitle.UseMnemonic = false;
             tlpHeader.Controls.Add(lblSubtitle, 0, 1);
 
             btnToday.Dock = DockStyle.Fill;
@@ -198,6 +199,7 @@ namespace MiniSupermarket.WinForms
             lblBestSeller.ForeColor = UiTheme.SuccessText;
             lblBestSeller.TextAlign = ContentAlignment.MiddleLeft;
             lblBestSeller.AutoEllipsis = true;
+            lblBestSeller.UseMnemonic = false;
             lblBestSeller.Text = "—";
             tlpC3.Controls.Add(lblBestSeller, 0, 1);
             tlpKpi.Controls.Add(pnlBestCard, 2, 0);
@@ -316,6 +318,7 @@ namespace MiniSupermarket.WinForms
             lblOrderDetailSub.Font = UiTheme.FontSmall;
             lblOrderDetailSub.ForeColor = UiTheme.AccentText;
             lblOrderDetailSub.TextAlign = ContentAlignment.TopLeft;
+            lblOrderDetailSub.UseMnemonic = false;
             tlpDetail.Controls.Add(lblOrderDetailSub, 0, 1);
 
             UiTheme.StyleDataGridView(dgvOrderItems);

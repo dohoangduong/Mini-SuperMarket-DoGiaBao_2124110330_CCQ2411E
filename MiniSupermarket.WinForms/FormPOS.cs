@@ -193,6 +193,16 @@ namespace MiniSupermarket.WinForms
             AddToCart(_catalog[e.RowIndex]);
         }
 
+        private void dgvCatalog_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter && dgvCatalog.CurrentRow != null && dgvCatalog.CurrentRow.Index >= 0 && dgvCatalog.CurrentRow.Index < _catalog.Count)
+            {
+                e.SuppressKeyPress = true;
+                e.Handled = true;
+                AddToCart(_catalog[dgvCatalog.CurrentRow.Index]);
+            }
+        }
+
         private void dgvCart_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0 || e.RowIndex >= _cart.Count) return;

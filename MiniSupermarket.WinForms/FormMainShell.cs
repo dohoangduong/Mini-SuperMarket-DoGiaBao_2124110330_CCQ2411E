@@ -41,11 +41,13 @@ namespace MiniSupermarket.WinForms
             btnReports.Text = AppLanguage.T("nav.reports");
             btnLogout.Text = AppLanguage.T("nav.logout");
 
+            lblBrandTitle.Text = AppLanguage.T("app.brand");
+            lblBrandSubtitle.Text = AppLanguage.T("app.short_tagline");
             lblStaffName.Text = string.IsNullOrWhiteSpace(SessionManager.CurrentFullName)
                 ? SessionManager.CurrentUsername
                 : SessionManager.CurrentFullName;
             lblStaffRole.Text = AppLanguage.TranslateRole(SessionManager.CurrentRole);
-            pnlBrand.Invalidate();
+            pnlBrandBadge.Invalidate();
             btnLang.Invalidate();
         }
 
@@ -88,9 +90,13 @@ namespace MiniSupermarket.WinForms
             e.Graphics.DrawLine(pen, 0, panelTopCommand.Height - 1, panelTopCommand.Width, panelTopCommand.Height - 1);
         }
 
-        private void pnlBrand_Paint(object? sender, PaintEventArgs e)
+        private void pnlBrandBadge_Paint(object? sender, PaintEventArgs e)
         {
-            UiTheme.DrawBrandLockup(e.Graphics, 4, 13, 40, darkBackground: false, maxWidth: pnlBrand.ClientSize.Width);
+            int size = Math.Min(pnlBrandBadge.ClientSize.Width, pnlBrandBadge.ClientSize.Height) - 2;
+            if (size <= 4) return;
+            int x = (pnlBrandBadge.ClientSize.Width - size) / 2;
+            int y = (pnlBrandBadge.ClientSize.Height - size) / 2;
+            UiTheme.DrawStoreBadge(e.Graphics, new Rectangle(x, y, size, size), Math.Max(8, size / 4));
         }
 
         // Phân quyền trực quan: giữ nhãn gọn, làm mờ tinh tế và gắn con trỏ Cursors.No
@@ -177,51 +183,49 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        private void btnPOS_Click(object? sender, EventArgs e)
+        private void TryOpenTab(NavTabButton tab, Func<Form> factory)
         {
-            if (btnPOS.IsDenied) return;
-            OpenChildForm(new FormPOS(), btnPOS);
-        }
-
-        private void btnProduct_Click(object? sender, EventArgs e)
-        {
-            if (btnProduct.IsDenied) return;
-            OpenChildForm(new FormProductManagement(), btnProduct);
-        }
-
-        private void btnCategory_Click(object? sender, EventArgs e)
-        {
-            if (btnCategory.IsDenied) return;
-            OpenChildForm(new FormCategoryManagement(), btnCategory);
-        }
-
-        private void btnCustomer_Click(object? sender, EventArgs e)
-        {
-            if (btnCustomer.IsDenied) return;
-            OpenChildForm(new FormCustomerManagement(), btnCustomer);
-        }
-
-        private void btnUserManage_Click(object? sender, EventArgs e)
-        {
-            if (btnUserManage.IsDenied || !string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase))
+            if (tab.IsDenied)
             {
                 MessageBox.Show(AppLanguage.T("err.denied"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            OpenChildForm(new FormUserManagement(), btnUserManage);
+            if (_activeTab == tab && _activeForm != null && !_activeForm.IsDisposed)
+            {
+                return;
+            }
+
+            OpenChildForm(factory(), tab);
+        }
+
+        private void btnPOS_Click(object? sender, EventArgs e) => TryOpenTab(btnPOS, () => new FormPOS());
+
+        private void btnProduct_Click(object? sender, EventArgs e) => TryOpenTab(btnProduct, () => new FormProductManagement());
+
+        private void btnCategory_Click(object? sender, EventArgs e) => TryOpenTab(btnCategory, () => new FormCategoryManagement());
+
+        private void btnCustomer_Click(object? sender, EventArgs e) => TryOpenTab(btnCustomer, () => new FormCustomerManagement());
+
+        private void btnUserManage_Click(object? sender, EventArgs e)
+        {
+            if (!string.Equals(SessionManager.CurrentRole, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                btnUserManage.IsDenied = true;
+            }
+
+            TryOpenTab(btnUserManage, () => new FormUserManagement());
         }
 
         private void btnReports_Click(object? sender, EventArgs e)
         {
             string role = (SessionManager.CurrentRole ?? string.Empty).Trim().ToUpperInvariant();
-            if (btnReports.IsDenied || (role != "ADMIN" && role != "CASHIER"))
+            if (role != "ADMIN" && role != "CASHIER")
             {
-                MessageBox.Show(AppLanguage.T("err.denied"), AppLanguage.T("common.warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                btnReports.IsDenied = true;
             }
 
-            OpenChildForm(new FormQuickReport(), btnReports);
+            TryOpenTab(btnReports, () => new FormQuickReport());
         }
 
         private void btnLogout_Click(object? sender, EventArgs e)

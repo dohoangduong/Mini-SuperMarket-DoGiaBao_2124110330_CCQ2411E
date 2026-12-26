@@ -293,8 +293,11 @@ namespace MiniSupermarket.WinForms
         {
             if (dgvOrders.CurrentRow?.DataBoundItem is QuickReportOrderDto order)
             {
+                var lineItems = (order.OrderDetails != null && order.OrderDetails.Count > 0)
+                    ? order.OrderDetails
+                    : (order.Items ?? new());
                 lblOrderDetailSub.Text = string.Format(AppLanguage.T("rep.detail_selected"), order.OrderId, order.ItemCount);
-                dgvOrderItems.DataSource = order.Items ?? new();
+                dgvOrderItems.DataSource = lineItems;
             }
             else
             {
@@ -322,11 +325,14 @@ namespace MiniSupermarket.WinForms
         public int ItemCount { get; set; }
         public decimal TotalAmount { get; set; }
         public string Status { get; set; } = string.Empty;
+        public List<QuickReportItemDto> OrderDetails { get; set; } = new();
         public List<QuickReportItemDto> Items { get; set; } = new();
     }
 
     public class QuickReportItemDto
     {
+        public int OrderDetailId { get; set; }
+        public int ProductId { get; set; }
         public string ProductName { get; set; } = string.Empty;
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }

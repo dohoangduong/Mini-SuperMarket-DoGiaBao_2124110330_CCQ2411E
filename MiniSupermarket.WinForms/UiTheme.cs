@@ -139,7 +139,7 @@ namespace MiniSupermarket.WinForms
                 titleFont,
                 new Rectangle(textX, y, textWidth, halfH + 3),
                 titleColor,
-                TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
 
             TextRenderer.DrawText(
                 g,
@@ -176,20 +176,22 @@ namespace MiniSupermarket.WinForms
             dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
+            float dpiScale = dgv.DeviceDpi > 0 ? dgv.DeviceDpi / 96F : 1F;
+
             dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            dgv.ColumnHeadersHeight = 40;
+            dgv.ColumnHeadersHeight = Math.Max(42, (int)Math.Ceiling(42 * dpiScale));
             dgv.ColumnHeadersDefaultCellStyle.BackColor = HeaderBg;
             dgv.ColumnHeadersDefaultCellStyle.ForeColor = TextHeader;
             dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dgv.ColumnHeadersDefaultCellStyle.Padding = new Padding(10, 0, 10, 0);
+            dgv.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
             dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = HeaderBg;
             dgv.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextHeader;
 
-            dgv.RowTemplate.Height = 38;
+            dgv.RowTemplate.Height = Math.Max(38, (int)Math.Ceiling(38 * dpiScale));
             dgv.DefaultCellStyle.BackColor = CardBg;
             dgv.DefaultCellStyle.ForeColor = TextPrimary;
             dgv.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-            dgv.DefaultCellStyle.Padding = new Padding(10, 0, 10, 0);
+            dgv.DefaultCellStyle.Padding = new Padding(8, 0, 8, 0);
             dgv.DefaultCellStyle.SelectionBackColor = AccentSoft;
             dgv.DefaultCellStyle.SelectionForeColor = TextPrimary;
 
