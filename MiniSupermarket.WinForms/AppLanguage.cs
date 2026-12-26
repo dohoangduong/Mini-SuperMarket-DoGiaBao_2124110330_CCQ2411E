@@ -247,7 +247,20 @@ namespace MiniSupermarket.WinForms
             ["rep.col_qty"] = "SL",
             ["rep.col_price"] = "Đơn giá",
             ["rep.col_line_total"] = "Thành tiền",
-            ["rep.guide_4"] = "Dữ liệu được cập nhật tức thì ngay sau mỗi hóa đơn thanh toán tại quầy."
+            ["rep.guide_4"] = "Dữ liệu được cập nhật tức thì ngay sau mỗi hóa đơn thanh toán tại quầy.",
+            ["rep.tab_daily"] = "Đơn hàng trong ngày",
+            ["rep.tab_cashier"] = "Doanh thu theo thu ngân",
+            ["rep.cancel_btn"] = "Hủy đơn & Hoàn kho",
+            ["rep.cancel_select"] = "Vui lòng chọn một đơn hàng trên danh sách để hủy và hoàn kho.",
+            ["rep.cancel_confirm"] = "Bạn có chắc chắn muốn hủy đơn #{0} ({1} đ), hoàn trả hàng về kho và trừ lại điểm thưởng đã cộng?",
+            ["rep.cancel_done"] = "Đã hủy đơn #{0} và hoàn trả hàng về kho thành công.",
+            ["rep.cashier_title"] = "Doanh thu theo thu ngân",
+            ["rep.cashier_sub"] = "Tổng hợp lũy kế số hóa đơn, doanh thu và điểm thưởng đã cấp theo từng nhân viên thu ngân",
+            ["rep.cashier_grand_fmt"] = "Tổng lũy kế: {0} đ ({1} thu ngân)",
+            ["rep.col_cashier_acc"] = "Thu ngân",
+            ["rep.col_cashier_orders"] = "Số hóa đơn",
+            ["rep.col_cashier_rev"] = "Tổng doanh thu",
+            ["rep.col_cashier_pts"] = "Điểm thưởng đã cấp"
         };
 
         private static readonly Dictionary<string, string> En = new()
@@ -458,7 +471,20 @@ namespace MiniSupermarket.WinForms
             ["rep.col_qty"] = "Qty",
             ["rep.col_price"] = "Unit Price",
             ["rep.col_line_total"] = "Subtotal",
-            ["rep.guide_4"] = "Totals refresh immediately after every completed checkout at the counter."
+            ["rep.guide_4"] = "Totals refresh immediately after every completed checkout at the counter.",
+            ["rep.tab_daily"] = "Orders for the Day",
+            ["rep.tab_cashier"] = "Revenue by Cashier",
+            ["rep.cancel_btn"] = "Cancel & Restock",
+            ["rep.cancel_select"] = "Please select an order from the list to cancel and restock.",
+            ["rep.cancel_confirm"] = "Are you sure you want to cancel Order #{0} ({1} đ), return items to stock, and deduct awarded points?",
+            ["rep.cancel_done"] = "Order #{0} has been canceled and items returned to stock.",
+            ["rep.cashier_title"] = "Revenue by Cashier",
+            ["rep.cashier_sub"] = "Cumulative completed receipts, sales revenue, and loyalty points awarded per cashier",
+            ["rep.cashier_grand_fmt"] = "Grand Total: {0} đ ({1} cashiers)",
+            ["rep.col_cashier_acc"] = "Cashier",
+            ["rep.col_cashier_orders"] = "Total Receipts",
+            ["rep.col_cashier_rev"] = "Total Revenue",
+            ["rep.col_cashier_pts"] = "Points Awarded"
         };
     }
 }

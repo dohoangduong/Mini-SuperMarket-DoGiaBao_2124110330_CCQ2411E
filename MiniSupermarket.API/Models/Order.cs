@@ -12,10 +12,20 @@ namespace MiniSupermarket.API.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int OrderId { get; set; }
 
+        [StringLength(50)]
+        public string OrderCode { get; set; } = string.Empty;
+
         public DateTime OrderDate { get; set; } = DateTime.Now;
+
+        [StringLength(50)]
+        public string CashierUsername { get; set; } = string.Empty;
+
+        public int TotalItems { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalAmount { get; set; }
+
+        public int RewardPoints { get; set; }
 
         [StringLength(50)]
         public string Status { get; set; } = "Hoàn thành";

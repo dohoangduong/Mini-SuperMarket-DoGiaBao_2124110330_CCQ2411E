@@ -316,11 +316,24 @@ namespace MiniSupermarket.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderId"));
 
+                    b.Property<string>("CashierUsername")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<int?>("CustomerId")
                         .HasColumnType("int");
 
+                    b.Property<string>("OrderCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<DateTime>("OrderDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("RewardPoints")
+                        .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -329,6 +342,9 @@ namespace MiniSupermarket.API.Migrations
 
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("TotalItems")
+                        .HasColumnType("int");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -345,137 +361,197 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderId = 1,
+                            CashierUsername = "cashier01",
                             CustomerId = 1,
+                            OrderCode = "HD-20261201-0001",
                             OrderDate = new DateTime(2026, 12, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 6,
                             Status = "Hoàn thành",
                             TotalAmount = 64000m,
-                            UserId = 2
-                        },
-                        new
-                        {
-                            OrderId = 2,
-                            CustomerId = 2,
-                            OrderDate = new DateTime(2026, 12, 1, 14, 30, 0, 0, DateTimeKind.Unspecified),
-                            Status = "Hoàn thành",
-                            TotalAmount = 34000m,
+                            TotalItems = 4,
                             UserId = 3
                         },
                         new
                         {
-                            OrderId = 3,
-                            CustomerId = 3,
-                            OrderDate = new DateTime(2026, 12, 2, 9, 15, 0, 0, DateTimeKind.Unspecified),
+                            OrderId = 2,
+                            CashierUsername = "cashier02",
+                            CustomerId = 2,
+                            OrderCode = "HD-20261201-0002",
+                            OrderDate = new DateTime(2026, 12, 1, 14, 30, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 3,
                             Status = "Hoàn thành",
-                            TotalAmount = 18000m,
+                            TotalAmount = 34000m,
+                            TotalItems = 1,
                             UserId = 4
                         },
                         new
                         {
-                            OrderId = 4,
-                            CustomerId = 4,
-                            OrderDate = new DateTime(2026, 12, 3, 11, 20, 0, 0, DateTimeKind.Unspecified),
+                            OrderId = 3,
+                            CashierUsername = "cashier03",
+                            CustomerId = 3,
+                            OrderCode = "HD-20261202-0003",
+                            OrderDate = new DateTime(2026, 12, 2, 9, 15, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 1,
                             Status = "Hoàn thành",
-                            TotalAmount = 112000m,
+                            TotalAmount = 18000m,
+                            TotalItems = 4,
                             UserId = 5
                         },
                         new
                         {
-                            OrderId = 5,
-                            CustomerId = 5,
-                            OrderDate = new DateTime(2026, 12, 4, 15, 45, 0, 0, DateTimeKind.Unspecified),
+                            OrderId = 4,
+                            CashierUsername = "cashier04",
+                            CustomerId = 4,
+                            OrderCode = "HD-20261203-0004",
+                            OrderDate = new DateTime(2026, 12, 3, 11, 20, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 11,
                             Status = "Hoàn thành",
-                            TotalAmount = 250000m,
+                            TotalAmount = 112000m,
+                            TotalItems = 2,
                             UserId = 6
                         },
                         new
                         {
-                            OrderId = 6,
-                            CustomerId = 6,
-                            OrderDate = new DateTime(2026, 12, 5, 8, 30, 0, 0, DateTimeKind.Unspecified),
+                            OrderId = 5,
+                            CashierUsername = "cashier05",
+                            CustomerId = 5,
+                            OrderCode = "HD-20261204-0005",
+                            OrderDate = new DateTime(2026, 12, 4, 15, 45, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 25,
                             Status = "Hoàn thành",
-                            TotalAmount = 96000m,
+                            TotalAmount = 250000m,
+                            TotalItems = 2,
                             UserId = 7
                         },
                         new
                         {
+                            OrderId = 6,
+                            CashierUsername = "cashier01",
+                            CustomerId = 6,
+                            OrderCode = "HD-20261205-0006",
+                            OrderDate = new DateTime(2026, 12, 5, 8, 30, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 9,
+                            Status = "Hoàn thành",
+                            TotalAmount = 96000m,
+                            TotalItems = 3,
+                            UserId = 3
+                        },
+                        new
+                        {
                             OrderId = 7,
+                            CashierUsername = "cashier02",
                             CustomerId = 7,
+                            OrderCode = "HD-20261206-0007",
                             OrderDate = new DateTime(2026, 12, 6, 16, 10, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 13,
                             Status = "Hoàn thành",
                             TotalAmount = 130000m,
-                            UserId = 8
+                            TotalItems = 2,
+                            UserId = 4
                         },
                         new
                         {
                             OrderId = 8,
+                            CashierUsername = "cashier03",
                             CustomerId = 8,
+                            OrderCode = "HD-20261207-0008",
                             OrderDate = new DateTime(2026, 12, 7, 13, 0, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 11,
                             Status = "Hoàn thành",
                             TotalAmount = 116000m,
-                            UserId = 9
+                            TotalItems = 2,
+                            UserId = 5
                         },
                         new
                         {
                             OrderId = 9,
+                            CashierUsername = "cashier04",
                             CustomerId = 9,
+                            OrderCode = "HD-20261208-0009",
                             OrderDate = new DateTime(2026, 12, 8, 17, 25, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 9,
                             Status = "Hoàn thành",
                             TotalAmount = 96000m,
-                            UserId = 10
+                            TotalItems = 4,
+                            UserId = 6
                         },
                         new
                         {
                             OrderId = 10,
+                            CashierUsername = "cashier05",
                             CustomerId = 10,
+                            OrderCode = "HD-20261209-0010",
                             OrderDate = new DateTime(2026, 12, 9, 10, 50, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 11,
                             Status = "Hoàn thành",
                             TotalAmount = 115000m,
-                            UserId = 11
+                            TotalItems = 1,
+                            UserId = 7
                         },
                         new
                         {
                             OrderId = 11,
+                            CashierUsername = "cashier01",
                             CustomerId = 11,
+                            OrderCode = "HD-20261210-0011",
                             OrderDate = new DateTime(2026, 12, 10, 12, 15, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 14,
                             Status = "Hoàn thành",
                             TotalAmount = 145000m,
-                            UserId = 12
+                            TotalItems = 1,
+                            UserId = 3
                         },
                         new
                         {
                             OrderId = 12,
+                            CashierUsername = "cashier02",
                             CustomerId = 12,
+                            OrderCode = "HD-20261210-0012",
                             OrderDate = new DateTime(2026, 12, 10, 18, 40, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 8,
                             Status = "Hoàn thành",
                             TotalAmount = 84000m,
-                            UserId = 13
+                            TotalItems = 3,
+                            UserId = 4
                         },
                         new
                         {
                             OrderId = 13,
+                            CashierUsername = "cashier03",
                             CustomerId = 13,
+                            OrderCode = "HD-20261211-0013",
                             OrderDate = new DateTime(2026, 12, 11, 9, 5, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 24,
                             Status = "Hoàn thành",
                             TotalAmount = 245000m,
-                            UserId = 14
+                            TotalItems = 1,
+                            UserId = 5
                         },
                         new
                         {
                             OrderId = 14,
+                            CashierUsername = "cashier04",
                             CustomerId = 14,
+                            OrderCode = "HD-20261211-0014",
                             OrderDate = new DateTime(2026, 12, 11, 19, 20, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 7,
                             Status = "Hoàn thành",
                             TotalAmount = 70000m,
-                            UserId = 15
+                            TotalItems = 2,
+                            UserId = 6
                         },
                         new
                         {
                             OrderId = 15,
+                            CashierUsername = "cashier05",
                             CustomerId = 15,
+                            OrderCode = "HD-20261212-0015",
                             OrderDate = new DateTime(2026, 12, 12, 8, 45, 0, 0, DateTimeKind.Unspecified),
+                            RewardPoints = 12,
                             Status = "Hoàn thành",
                             TotalAmount = 125000m,
-                            UserId = 1
+                            TotalItems = 1,
+                            UserId = 7
                         });
                 });
 
@@ -486,6 +562,9 @@ namespace MiniSupermarket.API.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderDetailId"));
+
+                    b.Property<decimal>("LineTotal")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
@@ -511,6 +590,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 1,
+                            LineTotal = 44000m,
                             OrderId = 1,
                             ProductId = 1,
                             Quantity = 2,
@@ -519,6 +599,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 2,
+                            LineTotal = 20000m,
                             OrderId = 1,
                             ProductId = 2,
                             Quantity = 2,
@@ -527,6 +608,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 3,
+                            LineTotal = 34000m,
                             OrderId = 2,
                             ProductId = 3,
                             Quantity = 1,
@@ -535,6 +617,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 4,
+                            LineTotal = 18000m,
                             OrderId = 3,
                             ProductId = 4,
                             Quantity = 4,
@@ -543,6 +626,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 5,
+                            LineTotal = 112000m,
                             OrderId = 4,
                             ProductId = 5,
                             Quantity = 2,
@@ -551,6 +635,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 6,
+                            LineTotal = 250000m,
                             OrderId = 5,
                             ProductId = 6,
                             Quantity = 2,
@@ -559,6 +644,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 7,
+                            LineTotal = 96000m,
                             OrderId = 6,
                             ProductId = 7,
                             Quantity = 3,
@@ -567,6 +653,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 8,
+                            LineTotal = 130000m,
                             OrderId = 7,
                             ProductId = 8,
                             Quantity = 2,
@@ -575,6 +662,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 9,
+                            LineTotal = 116000m,
                             OrderId = 8,
                             ProductId = 9,
                             Quantity = 2,
@@ -583,6 +671,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 10,
+                            LineTotal = 96000m,
                             OrderId = 9,
                             ProductId = 10,
                             Quantity = 4,
@@ -591,6 +680,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 11,
+                            LineTotal = 115000m,
                             OrderId = 10,
                             ProductId = 11,
                             Quantity = 1,
@@ -599,6 +689,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 12,
+                            LineTotal = 145000m,
                             OrderId = 11,
                             ProductId = 12,
                             Quantity = 1,
@@ -607,6 +698,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 13,
+                            LineTotal = 84000m,
                             OrderId = 12,
                             ProductId = 13,
                             Quantity = 3,
@@ -615,6 +707,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 14,
+                            LineTotal = 245000m,
                             OrderId = 13,
                             ProductId = 14,
                             Quantity = 1,
@@ -623,6 +716,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 15,
+                            LineTotal = 70000m,
                             OrderId = 14,
                             ProductId = 15,
                             Quantity = 2,
@@ -631,6 +725,7 @@ namespace MiniSupermarket.API.Migrations
                         new
                         {
                             OrderDetailId = 16,
+                            LineTotal = 125000m,
                             OrderId = 15,
                             ProductId = 6,
                             Quantity = 1,

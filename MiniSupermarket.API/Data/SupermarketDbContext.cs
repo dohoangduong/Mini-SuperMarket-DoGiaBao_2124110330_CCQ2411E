@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Models;
 
 namespace MiniSupermarket.API.Data
@@ -118,43 +118,43 @@ namespace MiniSupermarket.API.Data
                 new User { UserId = 15, Username = "supervisor", Password = "123456", FullName = "Mai Giám Sát", Role = "Admin", IsActive = true }
             );
 
-            // 5. Nạp sẵn 15 hóa đơn mẫu (ngày cố định từ 2026-12-01 đến 2026-12-12)
+            // 5. Nạp sẵn 15 hóa đơn mẫu (phân bổ đều cashier01 -> cashier05, khớp UserId 3 -> 7 và các cột ADO.NET Buổi 5)
             modelBuilder.Entity<Order>().HasData(
-                new Order { OrderId = 1, OrderDate = new DateTime(2026, 12, 1, 10, 0, 0), TotalAmount = 64000m, Status = "Hoàn thành", CustomerId = 1, UserId = 2 },
-                new Order { OrderId = 2, OrderDate = new DateTime(2026, 12, 1, 14, 30, 0), TotalAmount = 34000m, Status = "Hoàn thành", CustomerId = 2, UserId = 3 },
-                new Order { OrderId = 3, OrderDate = new DateTime(2026, 12, 2, 9, 15, 0), TotalAmount = 18000m, Status = "Hoàn thành", CustomerId = 3, UserId = 4 },
-                new Order { OrderId = 4, OrderDate = new DateTime(2026, 12, 3, 11, 20, 0), TotalAmount = 112000m, Status = "Hoàn thành", CustomerId = 4, UserId = 5 },
-                new Order { OrderId = 5, OrderDate = new DateTime(2026, 12, 4, 15, 45, 0), TotalAmount = 250000m, Status = "Hoàn thành", CustomerId = 5, UserId = 6 },
-                new Order { OrderId = 6, OrderDate = new DateTime(2026, 12, 5, 8, 30, 0), TotalAmount = 96000m, Status = "Hoàn thành", CustomerId = 6, UserId = 7 },
-                new Order { OrderId = 7, OrderDate = new DateTime(2026, 12, 6, 16, 10, 0), TotalAmount = 130000m, Status = "Hoàn thành", CustomerId = 7, UserId = 8 },
-                new Order { OrderId = 8, OrderDate = new DateTime(2026, 12, 7, 13, 0, 0), TotalAmount = 116000m, Status = "Hoàn thành", CustomerId = 8, UserId = 9 },
-                new Order { OrderId = 9, OrderDate = new DateTime(2026, 12, 8, 17, 25, 0), TotalAmount = 96000m, Status = "Hoàn thành", CustomerId = 9, UserId = 10 },
-                new Order { OrderId = 10, OrderDate = new DateTime(2026, 12, 9, 10, 50, 0), TotalAmount = 115000m, Status = "Hoàn thành", CustomerId = 10, UserId = 11 },
-                new Order { OrderId = 11, OrderDate = new DateTime(2026, 12, 10, 12, 15, 0), TotalAmount = 145000m, Status = "Hoàn thành", CustomerId = 11, UserId = 12 },
-                new Order { OrderId = 12, OrderDate = new DateTime(2026, 12, 10, 18, 40, 0), TotalAmount = 84000m, Status = "Hoàn thành", CustomerId = 12, UserId = 13 },
-                new Order { OrderId = 13, OrderDate = new DateTime(2026, 12, 11, 9, 5, 0), TotalAmount = 245000m, Status = "Hoàn thành", CustomerId = 13, UserId = 14 },
-                new Order { OrderId = 14, OrderDate = new DateTime(2026, 12, 11, 19, 20, 0), TotalAmount = 70000m, Status = "Hoàn thành", CustomerId = 14, UserId = 15 },
-                new Order { OrderId = 15, OrderDate = new DateTime(2026, 12, 12, 8, 45, 0), TotalAmount = 125000m, Status = "Hoàn thành", CustomerId = 15, UserId = 1 }
+                new Order { OrderId = 1, OrderCode = "HD-20261201-0001", OrderDate = new DateTime(2026, 12, 1, 10, 0, 0), CashierUsername = "cashier01", TotalItems = 4, TotalAmount = 64000m, RewardPoints = 6, Status = "Hoàn thành", CustomerId = 1, UserId = 3 },
+                new Order { OrderId = 2, OrderCode = "HD-20261201-0002", OrderDate = new DateTime(2026, 12, 1, 14, 30, 0), CashierUsername = "cashier02", TotalItems = 1, TotalAmount = 34000m, RewardPoints = 3, Status = "Hoàn thành", CustomerId = 2, UserId = 4 },
+                new Order { OrderId = 3, OrderCode = "HD-20261202-0003", OrderDate = new DateTime(2026, 12, 2, 9, 15, 0), CashierUsername = "cashier03", TotalItems = 4, TotalAmount = 18000m, RewardPoints = 1, Status = "Hoàn thành", CustomerId = 3, UserId = 5 },
+                new Order { OrderId = 4, OrderCode = "HD-20261203-0004", OrderDate = new DateTime(2026, 12, 3, 11, 20, 0), CashierUsername = "cashier04", TotalItems = 2, TotalAmount = 112000m, RewardPoints = 11, Status = "Hoàn thành", CustomerId = 4, UserId = 6 },
+                new Order { OrderId = 5, OrderCode = "HD-20261204-0005", OrderDate = new DateTime(2026, 12, 4, 15, 45, 0), CashierUsername = "cashier05", TotalItems = 2, TotalAmount = 250000m, RewardPoints = 25, Status = "Hoàn thành", CustomerId = 5, UserId = 7 },
+                new Order { OrderId = 6, OrderCode = "HD-20261205-0006", OrderDate = new DateTime(2026, 12, 5, 8, 30, 0), CashierUsername = "cashier01", TotalItems = 3, TotalAmount = 96000m, RewardPoints = 9, Status = "Hoàn thành", CustomerId = 6, UserId = 3 },
+                new Order { OrderId = 7, OrderCode = "HD-20261206-0007", OrderDate = new DateTime(2026, 12, 6, 16, 10, 0), CashierUsername = "cashier02", TotalItems = 2, TotalAmount = 130000m, RewardPoints = 13, Status = "Hoàn thành", CustomerId = 7, UserId = 4 },
+                new Order { OrderId = 8, OrderCode = "HD-20261207-0008", OrderDate = new DateTime(2026, 12, 7, 13, 0, 0), CashierUsername = "cashier03", TotalItems = 2, TotalAmount = 116000m, RewardPoints = 11, Status = "Hoàn thành", CustomerId = 8, UserId = 5 },
+                new Order { OrderId = 9, OrderCode = "HD-20261208-0009", OrderDate = new DateTime(2026, 12, 8, 17, 25, 0), CashierUsername = "cashier04", TotalItems = 4, TotalAmount = 96000m, RewardPoints = 9, Status = "Hoàn thành", CustomerId = 9, UserId = 6 },
+                new Order { OrderId = 10, OrderCode = "HD-20261209-0010", OrderDate = new DateTime(2026, 12, 9, 10, 50, 0), CashierUsername = "cashier05", TotalItems = 1, TotalAmount = 115000m, RewardPoints = 11, Status = "Hoàn thành", CustomerId = 10, UserId = 7 },
+                new Order { OrderId = 11, OrderCode = "HD-20261210-0011", OrderDate = new DateTime(2026, 12, 10, 12, 15, 0), CashierUsername = "cashier01", TotalItems = 1, TotalAmount = 145000m, RewardPoints = 14, Status = "Hoàn thành", CustomerId = 11, UserId = 3 },
+                new Order { OrderId = 12, OrderCode = "HD-20261210-0012", OrderDate = new DateTime(2026, 12, 10, 18, 40, 0), CashierUsername = "cashier02", TotalItems = 3, TotalAmount = 84000m, RewardPoints = 8, Status = "Hoàn thành", CustomerId = 12, UserId = 4 },
+                new Order { OrderId = 13, OrderCode = "HD-20261211-0013", OrderDate = new DateTime(2026, 12, 11, 9, 5, 0), CashierUsername = "cashier03", TotalItems = 1, TotalAmount = 245000m, RewardPoints = 24, Status = "Hoàn thành", CustomerId = 13, UserId = 5 },
+                new Order { OrderId = 14, OrderCode = "HD-20261211-0014", OrderDate = new DateTime(2026, 12, 11, 19, 20, 0), CashierUsername = "cashier04", TotalItems = 2, TotalAmount = 70000m, RewardPoints = 7, Status = "Hoàn thành", CustomerId = 14, UserId = 6 },
+                new Order { OrderId = 15, OrderCode = "HD-20261212-0015", OrderDate = new DateTime(2026, 12, 12, 8, 45, 0), CashierUsername = "cashier05", TotalItems = 1, TotalAmount = 125000m, RewardPoints = 12, Status = "Hoàn thành", CustomerId = 15, UserId = 7 }
             );
 
-            // 6. Nạp sẵn 16 chi tiết hóa đơn mẫu (khớp đầy đủ 15 hóa đơn và 15 sản phẩm)
+            // 6. Nạp sẵn 16 chi tiết hóa đơn mẫu (khớp đầy đủ 15 hóa đơn, 15 sản phẩm và LineTotal)
             modelBuilder.Entity<OrderDetail>().HasData(
-                new OrderDetail { OrderDetailId = 1, OrderId = 1, ProductId = 1, Quantity = 2, UnitPrice = 22000m },
-                new OrderDetail { OrderDetailId = 2, OrderId = 1, ProductId = 2, Quantity = 2, UnitPrice = 10000m },
-                new OrderDetail { OrderDetailId = 3, OrderId = 2, ProductId = 3, Quantity = 1, UnitPrice = 34000m },
-                new OrderDetail { OrderDetailId = 4, OrderId = 3, ProductId = 4, Quantity = 4, UnitPrice = 4500m },
-                new OrderDetail { OrderDetailId = 5, OrderId = 4, ProductId = 5, Quantity = 2, UnitPrice = 56000m },
-                new OrderDetail { OrderDetailId = 6, OrderId = 5, ProductId = 6, Quantity = 2, UnitPrice = 125000m },
-                new OrderDetail { OrderDetailId = 7, OrderId = 6, ProductId = 7, Quantity = 3, UnitPrice = 32000m },
-                new OrderDetail { OrderDetailId = 8, OrderId = 7, ProductId = 8, Quantity = 2, UnitPrice = 65000m },
-                new OrderDetail { OrderDetailId = 9, OrderId = 8, ProductId = 9, Quantity = 2, UnitPrice = 58000m },
-                new OrderDetail { OrderDetailId = 10, OrderId = 9, ProductId = 10, Quantity = 4, UnitPrice = 24000m },
-                new OrderDetail { OrderDetailId = 11, OrderId = 10, ProductId = 11, Quantity = 1, UnitPrice = 115000m },
-                new OrderDetail { OrderDetailId = 12, OrderId = 11, ProductId = 12, Quantity = 1, UnitPrice = 145000m },
-                new OrderDetail { OrderDetailId = 13, OrderId = 12, ProductId = 13, Quantity = 3, UnitPrice = 28000m },
-                new OrderDetail { OrderDetailId = 14, OrderId = 13, ProductId = 14, Quantity = 1, UnitPrice = 245000m },
-                new OrderDetail { OrderDetailId = 15, OrderId = 14, ProductId = 15, Quantity = 2, UnitPrice = 35000m },
-                new OrderDetail { OrderDetailId = 16, OrderId = 15, ProductId = 6, Quantity = 1, UnitPrice = 125000m }
+                new OrderDetail { OrderDetailId = 1, OrderId = 1, ProductId = 1, Quantity = 2, UnitPrice = 22000m, LineTotal = 44000m },
+                new OrderDetail { OrderDetailId = 2, OrderId = 1, ProductId = 2, Quantity = 2, UnitPrice = 10000m, LineTotal = 20000m },
+                new OrderDetail { OrderDetailId = 3, OrderId = 2, ProductId = 3, Quantity = 1, UnitPrice = 34000m, LineTotal = 34000m },
+                new OrderDetail { OrderDetailId = 4, OrderId = 3, ProductId = 4, Quantity = 4, UnitPrice = 4500m, LineTotal = 18000m },
+                new OrderDetail { OrderDetailId = 5, OrderId = 4, ProductId = 5, Quantity = 2, UnitPrice = 56000m, LineTotal = 112000m },
+                new OrderDetail { OrderDetailId = 6, OrderId = 5, ProductId = 6, Quantity = 2, UnitPrice = 125000m, LineTotal = 250000m },
+                new OrderDetail { OrderDetailId = 7, OrderId = 6, ProductId = 7, Quantity = 3, UnitPrice = 32000m, LineTotal = 96000m },
+                new OrderDetail { OrderDetailId = 8, OrderId = 7, ProductId = 8, Quantity = 2, UnitPrice = 65000m, LineTotal = 130000m },
+                new OrderDetail { OrderDetailId = 9, OrderId = 8, ProductId = 9, Quantity = 2, UnitPrice = 58000m, LineTotal = 116000m },
+                new OrderDetail { OrderDetailId = 10, OrderId = 9, ProductId = 10, Quantity = 4, UnitPrice = 24000m, LineTotal = 96000m },
+                new OrderDetail { OrderDetailId = 11, OrderId = 10, ProductId = 11, Quantity = 1, UnitPrice = 115000m, LineTotal = 115000m },
+                new OrderDetail { OrderDetailId = 12, OrderId = 11, ProductId = 12, Quantity = 1, UnitPrice = 145000m, LineTotal = 145000m },
+                new OrderDetail { OrderDetailId = 13, OrderId = 12, ProductId = 13, Quantity = 3, UnitPrice = 28000m, LineTotal = 84000m },
+                new OrderDetail { OrderDetailId = 14, OrderId = 13, ProductId = 14, Quantity = 1, UnitPrice = 245000m, LineTotal = 245000m },
+                new OrderDetail { OrderDetailId = 15, OrderId = 14, ProductId = 15, Quantity = 2, UnitPrice = 35000m, LineTotal = 70000m },
+                new OrderDetail { OrderDetailId = 16, OrderId = 15, ProductId = 6, Quantity = 1, UnitPrice = 125000m, LineTotal = 125000m }
             );
         }
     }

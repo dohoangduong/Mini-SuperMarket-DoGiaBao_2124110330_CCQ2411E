@@ -22,7 +22,7 @@ namespace MiniSupermarket.API.Controllers
         // POST /api/orders/checkout
         [HttpPost("checkout")]
         [Authorize(Roles = "Admin,Cashier")]
-        public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto request)
+        public async Task<IActionResult> Checkout([FromBody] PosOrderCheckoutRequestDto request)
         {
             if (request.Items == null || request.Items.Count == 0)
             {
@@ -71,9 +71,12 @@ namespace MiniSupermarket.API.Controllers
                 var products = await _context.Products.Where(p => ids.Contains(p.ProductId))
                     .ToDictionaryAsync(p => p.ProductId);
 
+                var now = DateTime.Now;
                 var order = new Order
                 {
-                    OrderDate = DateTime.Now,
+                    OrderCode = $"HD-{now:yyyyMMdd}-{Random.Shared.Next(1000, 9999)}",
+                    OrderDate = now,
+                    CashierUsername = cashier.Username,
                     Status = "Hoàn thành",
                     UserId = cashier.UserId,
                     CustomerId = customer?.CustomerId,
@@ -81,6 +84,7 @@ namespace MiniSupermarket.API.Controllers
                 };
 
                 decimal total = 0;
+                int totalItems = 0;
                 foreach (var line in lines)
                 {
                     if (!products.TryGetValue(line.ProductId, out var product))
@@ -97,22 +101,28 @@ namespace MiniSupermarket.API.Controllers
                     }
 
                     // Đơn giá lấy theo DB để tránh sai lệch/gian lận từ client
+                    decimal lineTotal = product.Price * line.Quantity;
                     product.StockQuantity -= line.Quantity;
-                    total += product.Price * line.Quantity;
+                    total += lineTotal;
+                    totalItems += line.Quantity;
                     order.OrderDetails.Add(new OrderDetail
                     {
                         ProductId = product.ProductId,
                         Quantity = line.Quantity,
-                        UnitPrice = product.Price
+                        UnitPrice = product.Price,
+                        LineTotal = lineTotal
                     });
                 }
 
+                int rewardPoints = (int)(total / 10000m);
+                order.TotalItems = totalItems;
                 order.TotalAmount = total;
+                order.RewardPoints = rewardPoints;
 
                 // Quy đổi: 10.000đ = 1 điểm tích lũy
-                if (customer != null)
+                if (customer != null && rewardPoints > 0)
                 {
-                    customer.RewardPoints += (int)(total / 10000m);
+                    customer.RewardPoints += rewardPoints;
                 }
 
                 _context.Orders.Add(order);
@@ -196,14 +206,14 @@ namespace MiniSupermarket.API.Controllers
         }
     }
 
-    public class CheckoutRequestDto
+    public class PosOrderCheckoutRequestDto
     {
         public string CashierUsername { get; set; } = string.Empty;
         public string? CustomerPhone { get; set; }
-        public List<CheckoutItemDto> Items { get; set; } = new();
+        public List<PosOrderCheckoutItemDto> Items { get; set; } = new();
     }
 
-    public class CheckoutItemDto
+    public class PosOrderCheckoutItemDto
     {
         public int ProductId { get; set; }
         public int Quantity { get; set; }
